@@ -2,9 +2,10 @@ from dataclasses import dataclass
 
 import cv2
 
+from . import ocular_overlay
 from .geometry import bounds, project
 
-TITLE = "JANE | Visual Intelligence v0.1"
+TITLE = "JANE | Ocular Intelligence v0.2"
 CYAN = (238, 211, 34)
 WHITE = (249, 245, 241)
 GREEN = (153, 211, 52)
@@ -14,6 +15,10 @@ AMBER = (11, 158, 245)
 @dataclass
 class Display:
     mirror: bool = True
+    ocular_hud: bool = True
+    contour: bool = True
+    iris: bool = True
+    graph: bool = True
     mesh: bool = True
     landmarks: bool = False
     box: bool = True
@@ -21,13 +26,14 @@ class Display:
 
     def key(self, code):
         char = chr(code & 255).lower()
-        field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror"}.get(char)
+        field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror",
+                 "o":"ocular_hud", "e":"contour", "i":"iris", "g":"graph"}.get(char)
         if field:
             setattr(self, field, not getattr(self, field))
         return char in ("q", "\x1b")
 
 
-def render(frame, obs, edges, display, fps):
+def render(frame, obs, edges, display, fps, ocular=None):
     points = [project(p, obs.frame_width, obs.frame_height) for p in obs.landmarks]
     if display.mesh:
         for a, b in edges:
@@ -40,6 +46,8 @@ def render(frame, obs, edges, display, fps):
     box = bounds(points)
     if display.box and box:
         cv2.rectangle(frame, *box, GREEN, 1)
+    if ocular is not None:
+        ocular_overlay.geometry(frame, ocular, display)
     if display.mirror:
         frame = cv2.flip(frame, 1)
     lines = [("LOCAL | CAMERA ACTIVE", GREEN)]

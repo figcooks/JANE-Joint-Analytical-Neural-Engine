@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2 - Ocular Intelligence (unreleased)
+
+Added in-memory per-eye calibration, raw and smoothed EAR, timestamped blink and closure events, relative iris measurements, validity checks, ocular overlays and a rolling graph. Benchmark output includes ocular and processing latency and the invalid measurement rate.
+
 ## v0.1 — Visual Intelligence Foundation
 
 - Added a consent-gated Windows webcam preview with configurable capture settings and offline CPU inference through MediaPipe Tasks.

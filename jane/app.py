@@ -1,6 +1,9 @@
 import json
 import platform
 import sys
+from time import perf_counter_ns
+from .ocular import OcularEngine
+from .ocular_overlay import panel
 from collections import deque
 from dataclasses import asdict
 from importlib.metadata import version
@@ -18,6 +21,12 @@ from .telemetry import LoopRate, Timestamp, stats
 def preview(cap, engine, settings):
     edges = topology()
     display = Display(mirror=settings.mirror)
+    ocular = OcularEngine(settings) if settings.ocular else None
+    display.contour = display.iris = settings.eye_overlay
+    ocular_times = deque(maxlen=100_000)
+    processing_times = deque(maxlen=100_000)
+    valid = 0
+    session_start = perf_counter_ns()
     rate, clock = LoopRate(), Timestamp()
     durations, speeds = deque(maxlen=100_000), deque(maxlen=100_000)
     start = perf_counter()
@@ -28,18 +37,40 @@ def preview(cap, engine, settings):
             break
         ok, frame = cap.read()
         if not valid_frame(ok, frame):
+            if ocular:
+                ocular.interrupt()
             failures += 1
             if failures >= 10:
                 raise RuntimeError("Camera returned ten invalid frames. Reconnect it or try a different camera index.")
             sleep(0.03)
             continue
         failures = 0
+        processing_start = perf_counter_ns()
         obs = observe(engine, frame, frame_id, clock.next())
         actual = (obs.frame_width, obs.frame_height)
-        cv2.imshow(TITLE, render(frame, obs, edges, display, rate.fps))
-        quit_requested = display.key(cv2.waitKey(1))
+        reading = None
+        if ocular:
+            ocular_start = perf_counter_ns()
+            dim = frame[::32, ::32].mean() < 18
+            reading = ocular.update(obs, dim)
+            if settings.benchmark_seconds:
+                ocular_times.append((perf_counter_ns()-ocular_start)/1e6)
+                valid += reading.combined_ear is not None
+        image = render(frame, obs, edges, display, rate.fps, reading)
+        if ocular:
+            panel(image, ocular, reading, display, (perf_counter_ns()-session_start)/1e9)
+        cv2.imshow(TITLE, image)
+        key = cv2.waitKey(1)
+        quit_requested = display.key(key)
+        if ocular and chr(key & 255).lower() == "c":
+            ocular.interrupt()
+            ocular.cal.start(obs.timestamp_ms)
+        if ocular and chr(key & 255).lower() == "r":
+            ocular.blinks.reset()
+            ocular.history.clear()
         now = perf_counter()
         if settings.benchmark_seconds:
+            processing_times.append((perf_counter_ns()-processing_start)/1e6)
             durations.append(obs.inference_ms)
             if rate.times and now > rate.times[-1]:
                 speeds.append(1 / (now - rate.times[-1]))
@@ -50,6 +81,9 @@ def preview(cap, engine, settings):
     if settings.benchmark_seconds:
         print(json.dumps(dict(frames=frame_id, elapsed_seconds=perf_counter() - start,
                               sample_limit=durations.maxlen, resolution=actual,
+                              ocular_ms=stats(ocular_times), processing_ms=stats(processing_times),
+                              valid_ocular=valid if ocular else None,
+                              invalid_ocular_rate=1-valid/frame_id if ocular and frame_id else None,
                               inference_ms=stats(durations), interval_fps=stats(speeds),
                               settings=asdict(settings) | {"model": settings.model.name},
                               os=platform.platform(), processor=platform.processor(),

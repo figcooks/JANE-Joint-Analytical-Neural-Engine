@@ -6,7 +6,7 @@
 
 *Every detail tells a story.*
 
-![Stage](https://img.shields.io/badge/stage-v0.1%20implemented-22D3EE?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.2%20implemented-22D3EE?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7?style=flat-square)
@@ -14,7 +14,7 @@
 
 **Observational intelligence · Computer vision · Experimental multimodal AI**
 
-[Vision](#-vision) · [v0.1](#-current-milestone--v01) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
+[Vision](#-vision) · [v0.2](#-current-milestone--v02) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -28,11 +28,11 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 > Observe → Quantify → Validate → Contextualize
 
-**Development status:** v0.1 is implemented. All 19 camera-free tests passed on Windows x64 with Python 3.13.2. In one live Windows session, the maintainer observed an aligned mesh with 478 landmarks at 1280x720. The HUD showed 28.7 loop FPS and 10.4 ms inference latency. The XNNPACK CPU delegate initialized successfully, and preview worked despite non-fatal MediaPipe startup warnings. These readings describe one snapshot. Sustained benchmarking and the remaining manual checks are pending. See [validation](docs/VALIDATION.md).
+**Development status:** v0.2 implements ocular measurements and awaits live validation. The following historical results apply to v0.1 only. v0.1 is implemented. All 19 camera-free tests passed on Windows x64 with Python 3.13.2. In one live Windows session, the maintainer observed an aligned mesh with 478 landmarks at 1280x720. The HUD showed 28.7 loop FPS and 10.4 ms inference latency. The XNNPACK CPU delegate initialized successfully, and preview worked despite non-fatal MediaPipe startup warnings. These readings describe one snapshot. Sustained benchmarking and the remaining manual checks are pending. See [validation](docs/VALIDATION.md).
 
-## ◈ Current milestone — v0.1
+## ◈ Current milestone — v0.2
 
-**Visual Intelligence Foundation**
+**Ocular Intelligence**
 
 The first milestone is a lightweight standalone Python application using an ordinary webcam and MediaPipe Face Landmarker. No cloud AI, API keys or dedicated GPU is required by design.
 
@@ -45,7 +45,7 @@ The first milestone is a lightweight standalone Python application using an ordi
 | Face availability | Clear face-present/no-face state without identity or emotion inference. |
 | Privacy controls | Explicit consent before capture; no recording, uploads or persistent face data. |
 
-Eye tracking, blink analysis, head pose, acoustic processing and language-model reasoning are reserved for later milestones.
+v0.2 adds per-eye EAR and openness, calibration, bilateral blink timing and counting, unilateral and prolonged closures, relative iris motion, validity checks and a scrolling graph. Press C to calibrate. Use --no-ocular for face-only operation. See [ocular configuration and manual validation](docs/OCULAR_INTELLIGENCE.md).
 
 <!-- Add a real consented application screenshot or a synthetic demonstration here after v0.1 is validated. Do not commit a participant's raw camera frames without explicit permission. -->
 
@@ -76,7 +76,7 @@ The system separates capture, inference, geometric processing, telemetry and ren
 | Runtime interface | Native OpenCV window + CLI |
 | Testing | pytest |
 
-All v0.1 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
+All v0.2 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
 
 ## ◈ Getting started
 
@@ -122,6 +122,8 @@ Actual camera resolution and processed FPS may differ from the requested values.
 | `B` | Toggle bounding box |
 | `H` | Toggle detailed HUD |
 | `F` | Toggle mirrored preview |
+| O / E / I / G | Toggle ocular panel / eye contours / iris overlay / EAR graph |
+| C / R | Start or restart calibration / reset blink statistics |
 | `Q` / `Esc` | Quit and release the camera |
 
 ### Tests and benchmarking
@@ -164,7 +166,7 @@ JANE/
 ### Phase I — Visual Intelligence
 
 - [x] **v0.1** — Camera pipeline and live facial mesh *(live mesh observed; sustained benchmark pending)*
-- [ ] **v0.2** — Eye openness and blink measurement
+- [x] **v0.2** — Eye openness and blink measurement *(implemented; live validation pending)*
 - [ ] **v0.3** — Head orientation estimation
 - [ ] **v0.4** — Descriptive facial movement metrics
 - [ ] **v0.5** — Optional upper-body tracking
@@ -188,7 +190,7 @@ All future capabilities are proposals and subject to scientific feasibility, pri
 
 JANE is intended for educational research and voluntary simulations. Facial landmarks are estimates of geometry, not evidence of emotions, intent, honesty or guilt. Lighting, occlusion, camera angle and individual differences affect tracking quality. The one-face configuration limits returned results; it does not guarantee that only one person is present.
 
-The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.1. The planned system is not a substitute for validated forensic methods or human judgment.
+The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.2. The planned system is not a substitute for validated forensic methods or human judgment.
 
 ## ◈ References
 

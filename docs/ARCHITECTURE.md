@@ -5,3 +5,7 @@ The CLI validates settings, checks the model path and asks the participant for c
 Each valid BGR frame becomes a contiguous RGB MediaPipe image with a strictly increasing monotonic millisecond timestamp. The synchronous VIDEO call yields at most one face. Each immutable observation owns its landmarks and actual frame dimensions. Empty observations remove geometry immediately. Coordinates are normalized model outputs, including model-relative z.
 
 The renderer clips finite coordinates, checks Tasks tessellation indices, draws geometry, flips the completed image if requested and then draws readable telemetry. The FPS display uses the last 61 completed loop timestamps. Only explicit benchmark sessions retain latency and inter-frame rate samples (up to the most recent 100,000 each). Benchmark JSON goes to the terminal. No frame or geometry is written to disk.
+
+## v0.2 ocular path
+
+One Face Landmarker call supplies the same FrameObservation to the mesh and OcularEngine. Pixel-space eye geometry feeds calibration, raw hysteresis detection, display smoothing and eye-local iris motion. OcularObservation carries current per-eye measurements. Geometry renders before mirroring and text and the history graph render after it. Invalid reads interrupt temporal continuity. The benchmark times ocular analysis separately and reports the fraction of frames lacking paired EAR. Processing latency covers inference through display and keyboard polling, excluding acquisition.

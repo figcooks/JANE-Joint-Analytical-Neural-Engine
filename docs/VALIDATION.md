@@ -29,3 +29,9 @@ These values describe one moment in one session. A sustained run is still needed
 - Leave and re-enter the frame and confirm that geometry clears and returns.
 - Verify camera release after Q, Esc, window close and Ctrl+C in separate sessions.
 - Run the 30-second benchmark using the README command and review aggregate metrics, sample count and delivered resolution against the 720p performance target.
+
+## v0.2 automated and synthetic validation
+
+All 44 tests passed in the existing Windows Python 3.13.2 environment, including the original 19. Dependency consistency, compilation and CLI help passed. Installed Tasks eye and iris topology matched the constants. A synthetic preview test verified one model call per frame.
+
+A camera-free geometry benchmark fed 1,800 synthetic 1280x720 landmark observations at simulated 33 ms intervals, with three closed samples every 90 frames. The ocular update returned 1,800 valid paired EAR readings and counted all 20 scripted blinks. Measured update time was 0.139 ms mean, 0.138 ms median and 0.173 ms p95. These timings exclude acquisition, inference, rendering and display. Real-camera v0.2 FPS and measurement accuracy await the [manual validation procedure](OCULAR_INTELLIGENCE.md#participant-run-validation-pending).
