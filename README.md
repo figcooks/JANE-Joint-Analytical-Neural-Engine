@@ -6,7 +6,7 @@
 
 *Every detail tells a story.*
 
-![Stage](https://img.shields.io/badge/stage-v0.2%20implemented-22D3EE?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.2.0%20validated-22D3EE?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7?style=flat-square)
@@ -28,7 +28,7 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 > Observe → Quantify → Validate → Contextualize
 
-**Development status:** v0.2 implements ocular measurements and awaits live validation. The following historical results apply to v0.1 only. v0.1 is implemented. All 19 camera-free tests passed on Windows x64 with Python 3.13.2. In one live Windows session, the maintainer observed an aligned mesh with 478 landmarks at 1280x720. The HUD showed 28.7 loop FPS and 10.4 ms inference latency. The XNNPACK CPU delegate initialized successfully, and preview worked despite non-fatal MediaPipe startup warnings. These readings describe one snapshot. Sustained benchmarking and the remaining manual checks are pending. See [validation](docs/VALIDATION.md).
+**v0.2.0 validation:** All 44 automated tests and all ten maintainer-run Windows acceptance checks passed. Live checks covered calibration, blink and closure counts, four-direction iris movement, tracking recovery, mirror consistency, a sustained 30-second benchmark and webcam release. See the [validation record](docs/VALIDATION.md).
 
 ## ◈ Current milestone — v0.2
 
@@ -134,7 +134,7 @@ Actual camera resolution and processed FPS may differ from the requested values.
 .\.venv\Scripts\python.exe -m jane --benchmark-seconds 30
 ```
 
-Automated tests run without a webcam. The benchmark requires consent and a local camera. The initial performance goal is 20–30 processed FPS at 720p on suitable hardware; this is a target, not a measured result. No benchmark numbers have been verified yet.
+Automated tests run without a webcam. The benchmark requires consent and a local camera. The initial performance goal is 20–30 processed FPS at 720p on suitable hardware; this is a target, not a measured result. The maintainer confirmed the sustained 30-second test passed. Its aggregate numerical output was unavailable during release preparation.
 
 ## ◈ Repository layout
 
@@ -166,7 +166,7 @@ JANE/
 ### Phase I — Visual Intelligence
 
 - [x] **v0.1** — Camera pipeline and live facial mesh *(live mesh observed; sustained benchmark pending)*
-- [x] **v0.2** — Eye openness and blink measurement *(implemented; live validation pending)*
+- [x] **v0.2** — Eye openness and blink measurement *(manually validated)*
 - [ ] **v0.3** — Head orientation estimation
 - [ ] **v0.4** — Descriptive facial movement metrics
 - [ ] **v0.5** — Optional upper-body tracking

@@ -1,8 +1,10 @@
 # Changelog
 
-## v0.2 - Ocular Intelligence (unreleased)
+## v0.2.0 - Ocular Intelligence
 
 Added in-memory per-eye calibration, raw and smoothed EAR, timestamped blink and closure events, relative iris measurements, validity checks, ocular overlays and a rolling graph. Benchmark output includes ocular and processing latency and the invalid measurement rate.
+
+The complete regression suite passed (44 tests). The maintainer confirmed all ten live Windows acceptance checks, including the sustained benchmark and webcam release. [Acceptance record](docs/VALIDATION.md)
 
 ## v0.1 — Visual Intelligence Foundation
 

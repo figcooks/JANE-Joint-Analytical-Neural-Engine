@@ -38,7 +38,9 @@ The engineering quality checks reject missing, nonfinite or out-of-frame contour
 
 These are engineering defaults. Press O for the ocular panel, E for contours and corner points, I for iris overlays and displacement arrows, G for the graph, C to calibrate and R to clear blink statistics. Cyan and violet traces show left and right smoothed EAR. Horizontal lines mark closure thresholds. White ticks mark completed bilateral blinks. Gaps break the traces.
 
-## Participant-run validation (pending)
+## Participant-run validation procedure
+
+The maintainer completed the ten v0.2.0 acceptance tests. The steps below remain available for repeat testing. [Recorded outcomes](VALIDATION.md)
 
 1. Start the application, review consent, and confirm anatomical eye labels by closing one eye at a time. Toggle the old and new overlays individually. Confirm geometry and direction labels with mirroring on and off.
 2. Press C in stable light. Check progress, success and per-eye openness near 1 with relaxed open eyes. Repeat with the face absent to check failure and try again.

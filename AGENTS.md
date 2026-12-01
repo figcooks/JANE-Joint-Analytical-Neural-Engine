@@ -5,3 +5,5 @@ Read JANE_Prompt.md (the supplied Antigravity master specification), README.md a
 Keep the Windows desktop loop synchronous, local and CPU-first. Keep camera, inference, immutable observations, projection, rendering and timing separate. Use one GUI-enabled OpenCV wheel. Only the explicit model setup utility may fetch a model. Never open a camera during automated work. Interactive sessions require affirmative participant consent every time. Keep frames and geometry in memory. Exclude recording, identification, emotion, deception, profiling and consequential assessments.
 
 Use synthetic tests and fake resources. Check pip consistency, CLI help, compilation and pytest before reporting. Keep actual measurements distinct from targets. Document pending hardware tests. Do not commit, publish or add a license without authorization.
+
+For v0.2.0 release work, use docs/VALIDATION.md for confirmed outcomes and docs/RELEASE_READINESS.md for Git provenance. Check the peeled tag target before publication. The sustained benchmark has a confirmed manual pass and no recovered numeric summary.
