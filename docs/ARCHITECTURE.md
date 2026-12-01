@@ -1,0 +1,7 @@
+# Runtime architecture
+
+The CLI validates settings, checks the model path and asks the participant for consent. After YES, the program constructs one CPU Face Landmarker, opens the camera, and requests the configured capture size and rate. Nested context managers release the camera and model even on exceptions. The preview closes HighGUI windows on exit.
+
+Each valid BGR frame becomes a contiguous RGB MediaPipe image with a strictly increasing monotonic millisecond timestamp. The synchronous VIDEO call yields at most one face. Each immutable observation owns its landmarks and actual frame dimensions. Empty observations remove geometry immediately. Coordinates are normalized model outputs, including model-relative z.
+
+The renderer clips finite coordinates, checks Tasks tessellation indices, draws geometry, flips the completed image if requested and then draws readable telemetry. The FPS display uses the last 61 completed loop timestamps. Only explicit benchmark sessions retain latency and inter-frame rate samples (up to the most recent 100,000 each). Benchmark JSON goes to the terminal. No frame or geometry is written to disk.

@@ -1,0 +1,55 @@
+from dataclasses import dataclass
+
+import cv2
+
+from .geometry import bounds, project
+
+TITLE = "JANE | Visual Intelligence v0.1"
+CYAN = (238, 211, 34)
+WHITE = (249, 245, 241)
+GREEN = (153, 211, 52)
+AMBER = (11, 158, 245)
+
+
+@dataclass
+class Display:
+    mirror: bool = True
+    mesh: bool = True
+    landmarks: bool = False
+    box: bool = True
+    hud: bool = True
+
+    def key(self, code):
+        char = chr(code & 255).lower()
+        field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror"}.get(char)
+        if field:
+            setattr(self, field, not getattr(self, field))
+        return char in ("q", "\x1b")
+
+
+def render(frame, obs, edges, display, fps):
+    points = [project(p, obs.frame_width, obs.frame_height) for p in obs.landmarks]
+    if display.mesh:
+        for a, b in edges:
+            if 0 <= a < len(points) and 0 <= b < len(points) and points[a] and points[b]:
+                cv2.line(frame, points[a], points[b], CYAN, 1)
+    if display.landmarks:
+        for p in points:
+            if p:
+                cv2.circle(frame, p, 1, WHITE, -1)
+    box = bounds(points)
+    if display.box and box:
+        cv2.rectangle(frame, *box, GREEN, 1)
+    if display.mirror:
+        frame = cv2.flip(frame, 1)
+    lines = [("LOCAL | CAMERA ACTIVE", GREEN)]
+    if display.hud:
+        rate = f"{fps:.1f}" if fps is not None else "--"
+        lines.extend([("TRACKING" if obs.face_present else "NO FACE", GREEN if obs.face_present else AMBER),
+                      (f"{obs.frame_width}x{obs.frame_height}  Loop FPS {rate}", WHITE),
+                      (f"Inference {obs.inference_ms:.1f} ms  Points {obs.landmark_count}", WHITE)])
+    for i, (line, color) in enumerate(lines):
+        y = i * 23
+        cv2.rectangle(frame, (0, y), (310, y + 23), (41, 28, 19), -1)
+        cv2.putText(frame, line, (6, y + 17), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
+    return frame

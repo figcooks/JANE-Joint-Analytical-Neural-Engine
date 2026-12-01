@@ -1,0 +1,7 @@
+# JANE development instructions
+
+Read JANE_Prompt.md (the supplied Antigravity master specification), README.md and docs/PROJECT_CONTEXT.md before changes. Apply the workspace execution protocol in Codex. Work only on v0.1 until the maintainer authorizes another milestone.
+
+Keep the Windows desktop loop synchronous, local and CPU-first. Keep camera, inference, immutable observations, projection, rendering and timing separate. Use one GUI-enabled OpenCV wheel. Only the explicit model setup utility may fetch a model. Never open a camera during automated work. Interactive sessions require affirmative participant consent every time. Keep frames and geometry in memory. Exclude recording, identification, emotion, deception, profiling and consequential assessments.
+
+Use synthetic tests and fake resources. Check pip consistency, CLI help, compilation and pytest before reporting. Keep actual measurements distinct from targets. Document pending hardware tests. Do not commit, publish or add a license without authorization.
