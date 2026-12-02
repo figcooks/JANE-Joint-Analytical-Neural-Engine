@@ -63,18 +63,38 @@ JANE is a CPU-first Windows desktop application that estimates head orientation 
 
 ### Shared frame pipeline
 
-The diagram shows the capture and rendering path introduced in v0.1. The ocular, spatial, and facial engines now run between the frame observation and the preview.
+Solid arrows show measurement flow. Dotted arrows show where head pose informs ocular and facial measurement validity.
 
 ```mermaid
 flowchart TD
-    A[Participant consent] --> B[OpenCV camera]
-    B --> C[Frame preprocessing]
-    C --> D[MediaPipe Face Landmarker]
-    D --> E[Frame observation]
-    E --> F[Geometry and overlay]
-    E --> G[Runtime telemetry]
-    F --> H[Local visual console]
-    G --> H
+    Capture("v0.1 - Consent-gated webcam capture") --> Landmarker("Shared CPU Face Landmarker")
+    Landmarker --> Observation("One frame observation: up to 478 landmarks and optional blendshapes")
+
+    Observation --> Ocular("v0.2 - Ocular: EAR, blinks, iris")
+    Observation --> Spatial("v0.3 - Spatial: head pose and fit quality")
+    Observation --> Facial("v0.4 - Facial Kinematics")
+    Spatial -.->|Pose limits| Ocular
+    Spatial -.->|Regional validity| Facial
+
+    Facial --> Brows("Brows: elevation and displacement")
+    Facial --> Mouth("Mouth and lips: MAR, stretch, corners")
+    Facial --> Jaw("Jaw: projected chin movement")
+    Brows --> Signals("Regional neutral calibration and movement history")
+    Mouth --> Signals
+    Jaw --> Signals
+
+    Signals --> HUD("JANE Visual Intelligence HUD")
+    Ocular --> HUD
+    Spatial --> HUD
+
+    classDef foundation fill:#171a1d,stroke:#7a8da4,color:#f1f5f9,stroke-width:2px
+    classDef established fill:#102321,stroke:#139c91,color:#f1f5f9,stroke-width:2px
+    classDef facial fill:#10212a,stroke:#16a7c8,color:#f1f5f9,stroke-width:2px
+    classDef temporal fill:#1c1931,stroke:#8b80ff,color:#f1f5f9,stroke-width:2px
+    class Capture,Landmarker,Observation,HUD foundation
+    class Ocular,Spatial established
+    class Facial,Brows,Mouth,Jaw facial
+    class Signals temporal
 ```
 
 Each frame goes through the face landmarker once. The spatial engine runs first so the ocular and facial engines can use its pose estimate. Numerical pose uses the original camera coordinates even when the preview is mirrored.
