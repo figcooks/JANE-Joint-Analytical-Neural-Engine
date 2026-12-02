@@ -48,14 +48,41 @@ class Settings:
     rapid_speed: float = 90
     pose_gap_ms: int = 180
     pose_graph_seconds: float = 12
+    facial: bool = True
+    blendshapes: bool = False
+    facial_overlay: bool = False
+    facial_expanded: bool = False
+    facial_diagnostics: bool = False
+    facial_seconds: float = 5
+    facial_samples: int = 15
+    facial_smoothing_ms: float = 70
+    facial_gap_ms: int = 180
+    facial_neutral_angle: float = 15
+    facial_brow_threshold: float = .025
+    facial_mouth_threshold: float = .025
+    facial_jaw_threshold: float = .035
+    facial_event_ms: int = 150
+    facial_graph_seconds: float = 12
 
 
 def parse(argv=None):
-    p = argparse.ArgumentParser(description="JANE v0.3.0 spatial intelligence",
+    p = argparse.ArgumentParser(description="JANE v0.4.0 facial kinematics",
         epilog="M mesh, L points, B box, H system HUD, F mirror, O ocular HUD, E eye contours, "
-               "I irises, G graph, C calibrate, R reset counts. S spatial HUD, A axes, P PnP points, D forward arrow, W cube, T pose graph, N neutral, X reset motion, U raw/smooth, Q/Esc quit.")
+               "I irises, G graph, C calibrate, R reset counts. S spatial HUD, A axes, P PnP points, D forward arrow, W cube, T pose graph, N neutral, X reset motion, U raw/smooth. "
+               "K facial HUD, J jaw, V brows, Y lips, Z facial neutral, 1 facial graph, 2 blendshapes, 3 reset facial events. Q/Esc quit.")
     for key in ("ocular", "eye_overlay", "spatial", "axes", "widget"):
         p.add_argument("--"+key.replace("_","-"), action=argparse.BooleanOptionalAction, default=True)
+    for key in ("facial","blendshapes","facial_overlay","facial_expanded"):
+        p.add_argument("--"+key.replace("_","-"),action=argparse.BooleanOptionalAction,
+                       default=getattr(Settings,key))
+    p.add_argument("--facial-diagnostics",action="store_true")
+    facial_numbers = ("facial_seconds","facial_samples","facial_smoothing_ms","facial_gap_ms",
+                      "facial_neutral_angle","facial_brow_threshold","facial_mouth_threshold",
+                      "facial_jaw_threshold","facial_event_ms","facial_graph_seconds")
+    for key in facial_numbers:
+        default = getattr(Settings,key)
+        p.add_argument("--"+key.replace("_","-"),type=int if isinstance(default,int)
+                       and key in ("facial_samples","facial_gap_ms","facial_event_ms") else float,default=default)
     p.add_argument("--pose-method",choices=("ransac","iterative"),default="ransac")
     p.add_argument("--intrinsics",type=float,nargs=4,metavar=("FX","FY","CX","CY"))
     p.add_argument("--distortion",type=float,nargs="+",default=Settings.distortion)
@@ -90,6 +117,9 @@ def parse(argv=None):
             or not 1<s.fov<179 or s.rotation_alpha>1 or not 6<=s.min_points<=13
             or not s.move_exit<s.move_entry<180):
         p.error("invalid spatial geometry, timing, smoothing or event thresholds")
+    if (any(not isfinite(getattr(s,k)) or getattr(s,k)<=0 for k in facial_numbers)
+            or not 3<=s.facial_samples<=4096 or s.facial_neutral_angle>20):
+        p.error("invalid facial timing, thresholds or calibration sample count")
     if s.camera < 0 or min(s.width, s.height, s.fps) < 1:
         p.error("camera must be nonnegative and dimensions and FPS must be positive")
     if s.benchmark_seconds is not None and s.benchmark_seconds < 1:

@@ -104,3 +104,66 @@ On 2 December 2026, the maintainer reported **18/18 checks passed** on the local
 The maintainer reported the hardware benchmark outcome without aggregate measurements. No saved aggregate output was found in the workspace. The synthetic timings above describe the camera-free spatial computation.
 
 The full automated regression suite was rerun and all 93 tests passed in 3.71 seconds.
+
+## v0.4.0 facial kinematics
+
+The pre-change v0.3 baseline passed 93 tests. The integrated v0.4 suite passed 116 tests, including 23 new cases. Tests cover normalized geometry under translation, scale, resolution and roll, region loss and partial calibration, noisy samples and stable DEGRADED pose, timestamps and events, contour indices, blendshape mapping, preview integration and camera-free rendering.
+
+The synthetic geometry benchmark timed 1,200 facial updates after 30 warm-up iterations. It used calibrated regional profiles, 0.35-pixel seeded noise, changing brow and lip positions and varying roll. All four regions returned geometry on every timed update. Mean latency was 0.298 ms, median 0.264 ms and p95 0.485 ms.
+
+A second camera-free benchmark used the CPU Face Landmarker with MediaPipe's public static test portrait in memory, resized and padded to 1280x720. Each configuration warmed up for 30 frames and timed 120. Capture, output drawing and window updates were excluded.
+
+| Configuration | Inference mean / median / p95 (ms) | Facial mean / median / p95 (ms) | Total mean / median / p95 (ms) |
+|---|---|---|---|
+| A. Ocular and spatial | 8.840 / 8.756 / 10.026 | unavailable | 12.254 / 12.173 / 13.722 |
+| B. Facial geometry | 10.399 / 9.812 / 13.226 | 0.294 / 0.260 / 0.467 | 15.009 / 14.173 / 20.317 |
+| C. Geometry and blendshapes | 10.393 / 9.596 / 15.420 | 0.309 / 0.262 / 0.574 | 14.894 / 13.681 / 23.331 |
+
+Ocular and spatial updates averaged 0.385 / 0.901 ms in A, 0.438 / 1.122 ms in B, and 0.443 / 1.115 ms in C. Both facial modes returned all four regions on all 120 measured frames. The C run confirmed named jawOpen output. Relative to B, C changed mean inference by -0.006 ms and p95 by +2.194 ms in this single sequential run. Test order and runtime variability limit attribution of the difference to blendshapes. No live FPS or hardware accuracy measurements were taken. [Manual acceptance procedure](FACIAL_KINEMATICS.md#validation)
+
+The facial history graph layout was corrected after a maintainer screenshot showed the telemetry band clipped at the bottom of the window. The full suite subsequently passed 118 tests. The added regressions verify that the 720p output retains its original window footprint and renders the graph when toggled, with and without the facial HUD. The corrected layout was verified with rendered synthetic frames. The subsequent initial live acceptance report included passing graph visibility and HUD readability checks.
+
+## v0.4.0 live acceptance and follow-up
+
+The maintainer reported **18 passes, three failures and two unverified checks out of 23**. The sustained performance check passed. Aggregate live benchmark measurements were not supplied.
+
+| Outcome | Checks |
+|---|---|
+| Pass (18) | Facial calibration, calibration diagnostics, calibration independence, bilateral eyebrow movement, individual eyebrow movement, Mouth Aspect Ratio, mouth width, translation invariance, pose-aware validity, tracking recovery, mirroring consistency, temporal graphs, blendshape fallback, HUD readability, ocular regression, spatial regression, sustained performance, graceful shutdown |
+| Fail (3) | Lip geometry, mouth corners, jaw opening |
+| Not verified (2) | Lateral jaw movement, facial asymmetry |
+
+Follow-up changes expose lip thickness, corner displacement and jaw opening directly in the compact HUD. Inner-lip geometry and corner measurements can survive independent failures, and a missing jaw contour point can be tolerated when the chin and both sides still have valid support. These code paths were verified with synthetic data. The full suite passed 120 tests. At this stage, three failed checks and two unverified checks remained. The stabilization retest below records their outcome.
+
+## v0.4.0 stabilization retest
+
+The maintainer reported the following five live passes after stabilization.
+
+| Test | Result |
+|---|---|
+| 08. Lip geometry | PASS |
+| 09. Mouth corners | PASS |
+| 10. Jaw opening | PASS |
+| 11. Lateral jaw movement | PASS |
+| 12. Facial asymmetry | PASS |
+
+The 18 initial passes and five retest passes account for **23/23 combined live acceptance checks**. Full live regression on the stabilized build remains unconfirmed. The complete automated suite independently passed **120/120 in 5.36 seconds**. The prior sustained hardware performance check remains a reported pass with no aggregate figures supplied.
+
+## v0.4.0 final targeted live regression
+
+The maintainer reported seven passes and one pending check on the stabilized build.
+
+| Check | Result |
+|---|---|
+| All four facial regions calibrate successfully | PASS |
+| Mouth Aspect Ratio continues to respond correctly | PENDING |
+| Pose-aware regional validity works correctly | PASS |
+| Tracking loss and recovery produce no artificial events | PASS |
+| Facial, ocular and spatial HUDs remain readable | PASS |
+| Ocular calibration and blink detection remain functional | PASS |
+| Spatial calibration and head pose remain functional | PASS |
+| Camera resources release correctly | PASS |
+
+Mouth Aspect Ratio passed in the initial live acceptance run. Its post-fix live response remains the outstanding check in this targeted regression.
+
+The release audit independently reran the automated suite and passed **120/120 in 3.85 seconds**. Dependency consistency, compilation and CLI help also passed. The latest supplied targeted live result is 7/8, with Mouth Aspect Ratio pending. [Release-readiness audit](V0.4_RELEASE_READINESS.md)

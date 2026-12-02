@@ -4,6 +4,8 @@ import sys
 from time import perf_counter_ns
 from .spatial.engine import SpatialEngine
 from .spatial.overlay import draw as spatial_panel
+from .facial.engine import FacialEngine
+from .facial.overlay import draw as facial_panel
 from .ocular import OcularEngine
 from .ocular_overlay import panel
 from collections import deque
@@ -29,6 +31,12 @@ def preview(cap, engine, settings):
     display.axes,display.widget = settings.axes,settings.widget
     spatial_times, errors = deque(maxlen=100_000), deque(maxlen=100_000)
     accepted = 0
+    facial = FacialEngine(settings) if settings.facial else None
+    display.brows = display.lips = display.jaw = settings.facial_overlay
+    display.facial_expanded = settings.facial_expanded
+    display.facial_hud = settings.facial_expanded
+    facial_times = deque(maxlen=100_000)
+    facial_valid = dict.fromkeys(facial.cal.status,0) if facial else {}
     ocular_times = deque(maxlen=100_000)
     processing_times = deque(maxlen=100_000)
     valid = 0
@@ -48,6 +56,8 @@ def preview(cap, engine, settings):
                 ocular.interrupt()
             if spatial and spatial.last_time is not None:
                 spatial.interrupt(spatial.last_time)
+            if facial:
+                facial.interrupt()
             failures += 1
             if failures >= 10:
                 raise RuntimeError("Camera returned ten invalid frames. Reconnect it or try a different camera index.")
@@ -74,11 +84,21 @@ def preview(cap, engine, settings):
             if settings.benchmark_seconds:
                 ocular_times.append((perf_counter_ns()-ocular_start)/1e6)
                 valid += reading.combined_ear is not None
-        image = render(frame, obs, edges, display, rate.fps, reading, pose)
+        face = None
+        if facial:
+            facial_start = perf_counter_ns()
+            face = facial.update(obs,pose)
+            if settings.benchmark_seconds:
+                facial_times.append((perf_counter_ns()-facial_start)/1e6)
+                for name,region in face.regions.items():
+                    facial_valid[name] += region.raw is not None
+        image = render(frame, obs, edges, display, rate.fps, reading, pose, facial is not None)
         if ocular:
             panel(image, ocular, reading, display, (perf_counter_ns()-session_start)/1e9)
         if spatial:
             spatial_panel(image,spatial,pose,display)
+        if facial:
+            image = facial_panel(image,facial,face,display)
         cv2.imshow(TITLE, image)
         key = cv2.waitKey(1)
         quit_requested = display.key(key)
@@ -92,6 +112,11 @@ def preview(cap, engine, settings):
             spatial.calibrate(obs.timestamp_ms)
         if spatial and chr(key & 255).lower() == 'x':
             spatial.reset()
+        if facial and chr(key & 255).lower() == "z":
+            facial.cal.start(obs.timestamp_ms)
+            display.facial_hud = True
+        if facial and (key & 255) == ord("3"):
+            facial.reset_events()
         now = perf_counter()
         if settings.benchmark_seconds:
             processing_times.append((perf_counter_ns()-processing_start)/1e6)
@@ -114,6 +139,9 @@ def preview(cap, engine, settings):
                               spatial_ms=stats(spatial_times), reprojection_px=stats(errors),
                               valid_pose=accepted if spatial else None,
                               invalid_pose_rate=1-accepted/frame_id if spatial and frame_id else None,
+                              facial_ms=stats(facial_times), facial_region_counts=facial_valid,
+                              facial_region_invalid_rates={k:1-v/frame_id for k,v in facial_valid.items()}
+                                  if frame_id else {},
                               valid_ocular=valid if ocular else None,
                               invalid_ocular_rate=1-valid/frame_id if ocular and frame_id else None,
                               inference_ms=stats(durations), interval_fps=stats(speeds),

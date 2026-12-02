@@ -54,7 +54,7 @@ def panel(frame, engine, reading, display, elapsed):
         return "--" if value is None else f"{value:.2f}"
     lines = []
     if display.ocular_hud:
-        lines = [f"JANE v0.3.0 | Ocular   {elapsed:.0f}s",
+        lines = [f"JANE v0.4.0 | Ocular   {elapsed:.0f}s",
                  "Joint Analytical Neural Engine", reading.quality + " | " + engine.cal.status]
         for side,m,state in zip(("L","R"),reading.eyes,engine.blinks.states):
             lines.extend([f"{side}  EAR {fmt(m.ear)}   open {fmt(m.openness)}   {state}",

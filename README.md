@@ -7,7 +7,7 @@
 
 *Every detail tells a story.*
 
-![Stage](https://img.shields.io/badge/stage-v0.3.0%20validated-22D3EE?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.4.0%20implemented-22D3EE?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7?style=flat-square)
@@ -15,7 +15,7 @@
 
 **Observational intelligence · Computer vision · Experimental multimodal AI**
 
-[Vision](#-vision) · [v0.3](#-current-milestone--v03) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
+[Vision](#-vision) · [v0.4](#-current-milestone--v04) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -29,16 +29,17 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 > Observe → Quantify → Validate → Contextualize
 
-## ◈ Current milestone — v0.3
+## ◈ Current milestone — v0.4
 
-**Spatial Intelligence**
+**Facial Kinematics**
 
 JANE is a CPU-first Windows desktop application that estimates head orientation and approximate movement from a single MediaPipe Face Landmarker observation. The preview combines the facial mesh, ocular measurements, and spatial tracking.
 
+- **Facial kinematics** measures brows, mouth opening, lips and projected chin movement in face-local coordinates. Press Z to calibrate the four regions independently, then use K for telemetry and 1 for history. Blendshapes are opt-in through --blendshapes. [Facial guide](docs/FACIAL_KINEMATICS.md)
 - **Spatial tracking** shows yaw, pitch, roll, angular motion, and translation relative to a neutral pose. Use the projected axes, orientation cube, and graph to see how the estimate changes as you move. [Spatial guide](docs/SPATIAL_INTELLIGENCE.md)
 - **Ocular tracking** measures eye openness and blink duration, counts closures, shows relative iris movement, and plots the eye aspect ratio (EAR). [Ocular guide](docs/OCULAR_INTELLIGENCE.md)
 
-**Validation.** All 93 automated tests passed. The maintainer reported 18 of 18 live Windows checks passed, including the 30-second hardware benchmark and camera release. Aggregate hardware measurements are unavailable. [Validation record](docs/VALIDATION.md#v030-live-acceptance)
+**Validation.** All 120 tests passed, including all 93 v0.3 regressions. The maintainer previously reported 18 of 18 live v0.3 checks passed. The initial v0.4 run passed 18 checks and the stabilization retest passed the remaining five. The combined result is 23/23 reported passes across both runs. The targeted live regression passed seven of eight checks. Mouth Aspect Ratio remains pending. [Validation record](docs/VALIDATION.md#v040-final-targeted-live-regression)
 
 | Core feature | Description |
 |---|---|
@@ -63,7 +64,7 @@ flowchart TD
     G --> H
 ```
 
-Each frame goes through the face landmarker once. The spatial and ocular engines use the same landmarks, and numerical pose uses the original camera coordinates even when the preview is mirrored. [Architecture notes](docs/ARCHITECTURE.md)
+Each frame goes through the face landmarker once. The facial, spatial and ocular engines use the same landmarks, and numerical pose uses the original camera coordinates even when the preview is mirrored. [Architecture notes](docs/ARCHITECTURE.md)
 
 ## ◈ Technology stack
 
@@ -76,7 +77,7 @@ Each frame goes through the face landmarker once. The spatial and ocular engines
 | Runtime interface | Native OpenCV window + CLI |
 | Testing | pytest |
 
-All v0.3 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
+All v0.4 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
 
 ## ◈ Getting started
 
@@ -111,7 +112,7 @@ Type YES at the consent prompt to enable capture. Keep other people out of the f
 .\.venv\Scripts\python.exe -m jane --camera 0 --width 1280 --height 720 --fps 30
 ```
 
-With the preview focused, press **N** and hold a comfortable forward-facing pose to set your neutral orientation. Press **C** to calibrate eye openness and **P** to inspect which landmarks support the pose estimate. Use `--no-spatial` to run the ocular pipeline or `--no-spatial --no-ocular` for the mesh-only preview. Actual camera resolution and processed FPS may differ from the requested values. Use `python -m jane --help` inside an activated environment, or the equivalent virtual environment executable above, for available arguments.
+With the preview focused, press **N** and hold a comfortable forward-facing pose to set your neutral orientation. Press **C** to calibrate eye openness and **P** to inspect which landmarks support the pose estimate. Use `--no-facial` for the v0.3 pipeline, `--no-facial --no-spatial` for ocular-only tracking, or all three disable switches including `--no-ocular` for the mesh-only preview. Actual camera resolution and processed FPS may differ from the requested values. Use `python -m jane --help` inside an activated environment, or the equivalent virtual environment executable above, for available arguments.
 
 ### Keyboard controls
 
@@ -127,6 +128,8 @@ With the preview focused, press **N** and hold a comfortable forward-facing pose
 | S / A / D / W / T | Toggle spatial HUD / 3D axes / forward arrow with axes / orientation cube / spatial graph |
 | P | Toggle labeled PnP inliers and outliers |
 | N / X / U | Calibrate neutral head pose / reset movement statistics / show raw or smoothed absolute angles |
+| K / V / Y / J | Toggle facial HUD / brow / lip / jaw overlays |
+| Z / 1 / 2 / 3 | Calibrate facial neutral / facial graph / blendshape panel / reset facial events |
 | `Q` / `Esc` | Quit and release the camera |
 
 ### Tests and benchmarking
@@ -171,7 +174,7 @@ JANE/
 - [x] **v0.1** — Camera pipeline and live facial mesh *(live mesh observed; sustained benchmark pending)*
 - [x] **v0.2** — Eye openness and blink measurement *(manually validated)*
 - [x] **v0.3** — Head orientation estimation *(manually validated)*
-- [ ] **v0.4** — Descriptive facial movement metrics
+- [x] **v0.4** — Descriptive facial movement metrics *(23/23 checks passed across two sessions; targeted live regression 7/8, with Mouth Aspect Ratio pending)*
 - [ ] **v0.5** — Optional upper-body tracking
 - [ ] **v0.6** — Temporal processing and opt-in numerical observations
 - [ ] **v0.7** — Local backend and real-time dashboard
@@ -193,7 +196,7 @@ All future capabilities are proposals and subject to scientific feasibility, pri
 
 JANE is intended for educational research and voluntary simulations. Facial landmarks are estimates of geometry, not evidence of emotions, intent, honesty or guilt. Lighting, occlusion, camera angle and individual differences affect tracking quality. The one-face configuration limits returned results; it does not guarantee that only one person is present.
 
-The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.3. The planned system is not a substitute for validated forensic methods or human judgment.
+The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.4. The planned system is not a substitute for validated forensic methods or human judgment.
 
 ## ◈ References
 
