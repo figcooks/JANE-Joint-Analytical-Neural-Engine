@@ -17,3 +17,7 @@ Implementation and automated regression are complete. All ten manual acceptance 
 ## v0.3.0 spatial engine
 
 Completed the baseline audit and feature branch, canonical data licensing, camera geometry, PnP fitting, synthetic sign checks, neutral calibration, temporal motion and events, ocular integration, HUD and benchmark reporting. Automated verification is complete. The maintainer reported 18 of 18 live acceptance checks passed. The 30-second hardware benchmark passed. Numerical comparison of live CPU performance remains open because aggregate output is unavailable.
+
+## v0.4.0 facial kinematics
+
+Created the feature branch from the validated v0.3 baseline with the newer README logo commit. Verified topology, projection and units, implemented region-specific calibration and temporal movement, integrated shared blendshape output and OpenCV overlays, then ran regression and CPU measurements. Initial live acceptance passed 18 checks. The stabilization retest passed the remaining five. The targeted post-fix live regression passed seven checks. The Mouth Aspect Ratio recheck and quantitative hardware benchmark comparison remain open.

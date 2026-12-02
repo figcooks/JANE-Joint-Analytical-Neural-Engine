@@ -13,3 +13,7 @@ One Face Landmarker call supplies the same FrameObservation to the mesh and Ocul
 ## v0.3.0 spatial engine
 
 The face observation feeds SpatialEngine before ocular processing. Camera intrinsics are cached by resolution and settings. PnP produces a model-to-camera transform and inlier fit diagnostics. SpatialEngine owns the neutral reference, SO(3) filter, derivatives, event state and bounded histories. A single pose-limited flag reaches the iris measurement path. Blink and EAR processing retain their independent state. Project axes before preview mirroring; draw text and graphs afterward.
+
+## v0.4.0 facial kinematics
+
+The facial module shares FrameObservation and uses the spatial fit only for geometry eligibility. It normalizes the four regions independently. Calibration, temporal filters and event state remain local to FacialEngine. With opt-in blendshapes the existing landmarker graph returns category-name coefficients in the same inference call. An optional footer lays out facial telemetry below the camera preview.

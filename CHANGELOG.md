@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0 - Facial Kinematics (unreleased)
+
+Added face-local brow, mouth, lip and chin geometry, region-specific neutral calibration, temporal movement and geometric events, optional MediaPipe blendshapes, facial overlays and tracking diagnostics. The facial history graph fits inside the preview window at the captured frame size. The compact HUD now exposes lip thickness, corner displacement and jaw opening. Partial landmark failures preserve supported geometry. All 120 automated tests passed. The stabilization retest passed all five outstanding live checks, bringing combined acceptance to 23/23. The targeted post-fix live regression passed seven checks. Mouth Aspect Ratio remains pending.
+
 ## v0.3.0 - Spatial Intelligence (unreleased)
 
 Adds CPU head pose fitting, neutral calibration, angular motion and geometric movement events, approximate translation, pose-aware iris validity, projected axes, a cube, a graph and spatial benchmark statistics. Reuses the existing Face Landmarker and installed dependencies. The maintainer reported 18 of 18 live acceptance checks passed, including the 30-second hardware benchmark and camera release. See the [validation record](docs/VALIDATION.md).

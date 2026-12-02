@@ -4,9 +4,10 @@ import cv2
 
 from . import ocular_overlay
 from .spatial.overlay import axes
+from .facial.overlay import contours
 from .geometry import bounds, project
 
-TITLE = "JANE | Spatial Intelligence v0.3.0"
+TITLE = "JANE | Facial Kinematics v0.4.0"
 CYAN = (238, 211, 34)
 WHITE = (249, 245, 241)
 GREEN = (153, 211, 52)
@@ -33,17 +34,26 @@ class Display:
     pnp_points: bool = False
     forward: bool = False
 
+    facial_hud: bool = False
+    facial_expanded: bool = False
+    facial_graph: bool = False
+    blend_panel: bool = False
+    brows: bool = False
+    lips: bool = False
+    jaw: bool = False
+
     def key(self, code):
         char = chr(code & 255).lower()
         field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror",
                  "o":"ocular_hud", "e":"contour", "i":"iris", "g":"graph", "s":"spatial_hud", "a":"axes", "w":"widget",
-                 "t":"pose_graph", "u":"raw_pose", "d":"forward", "p":"pnp_points"}.get(char)
+                 "t":"pose_graph", "u":"raw_pose", "d":"forward", "p":"pnp_points",
+                 "k":"facial_hud", "v":"brows", "y":"lips", "j":"jaw", "1":"facial_graph", "2":"blend_panel"}.get(char)
         if field:
             setattr(self, field, not getattr(self, field))
         return char in ("q", "\x1b")
 
 
-def render(frame, obs, edges, display, fps, ocular=None, spatial=None):
+def render(frame, obs, edges, display, fps, ocular=None, spatial=None, facial=False):
     points = [project(p, obs.frame_width, obs.frame_height) for p in obs.landmarks]
     if display.mesh:
         for a, b in edges:
@@ -60,6 +70,8 @@ def render(frame, obs, edges, display, fps, ocular=None, spatial=None):
         ocular_overlay.geometry(frame, ocular, display)
     if display.axes and spatial:
         axes(frame,spatial,display.forward)
+    if facial:
+        contours(frame,points,display)
     if display.mirror:
         frame = cv2.flip(frame, 1)
     if display.pnp_points and spatial:

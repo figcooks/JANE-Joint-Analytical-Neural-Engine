@@ -5,6 +5,7 @@ import mediapipe as mp
 import numpy as np
 from mediapipe.tasks.python import BaseOptions, vision
 
+from .facial.blendshapes import coefficients
 from .observation import FrameObservation, Landmark
 
 
@@ -17,7 +18,7 @@ def landmarker(settings):
             min_face_detection_confidence=settings.detection,
             min_face_presence_confidence=settings.presence,
             min_tracking_confidence=settings.tracking,
-            output_face_blendshapes=False, output_facial_transformation_matrixes=False)
+            output_face_blendshapes=settings.facial and settings.blendshapes, output_facial_transformation_matrixes=False)
         return vision.FaceLandmarker.create_from_options(options)
     except Exception as exc:
         raise RuntimeError(f"Cannot load {settings.model}. Run: python scripts/download_model.py ({exc})") from exc
@@ -31,7 +32,7 @@ def observe(engine, frame, frame_id, timestamp):
     latency = (perf_counter() - start) * 1000
     points = result.face_landmarks[0] if result.face_landmarks else ()
     return FrameObservation(frame_id, timestamp, frame.shape[1], frame.shape[0],
-                            tuple(Landmark(p.x, p.y, p.z) for p in points), latency)
+                            tuple(Landmark(p.x, p.y, p.z) for p in points), latency, coefficients(result) if points else ())
 
 
 def topology():

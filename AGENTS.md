@@ -1,6 +1,6 @@
 # JANE development instructions
 
-Read JANE_Prompt.md (the supplied Antigravity master specification), README.md and docs/PROJECT_CONTEXT.md before changes. Apply the workspace execution protocol in Codex. The authorized milestone is v0.3. Follow docs/SPATIAL_INTELLIGENCE.md and docs/OCULAR_INTELLIGENCE.md. Reuse each existing face observation. Keep numerical pose in unmirrored camera coordinates. Require separate authorization for v0.4.
+Read JANE_Prompt.md (the supplied Antigravity master specification), README.md and docs/PROJECT_CONTEXT.md before changes. Apply the workspace execution protocol in Codex. The authorized milestone is v0.4. Follow docs/FACIAL_KINEMATICS.md, docs/SPATIAL_INTELLIGENCE.md and docs/OCULAR_INTELLIGENCE.md. Reuse each existing face observation. Keep numerical pose in unmirrored camera coordinates. Keep facial calibration and validity region-specific. Require separate authorization for v0.5.
 
 Keep the Windows desktop loop synchronous, local and CPU-first. Keep camera, inference, immutable observations, projection, rendering and timing separate. Use one GUI-enabled OpenCV wheel. Only the explicit model setup utility may fetch a model. Never open a camera during automated work. Interactive sessions require affirmative participant consent every time. Keep frames and geometry in memory. Exclude recording, identification, emotion, deception, profiling and consequential assessments.
 

@@ -16,6 +16,7 @@ class FrameObservation:
     frame_height: int
     landmarks: tuple[Landmark, ...]
     inference_ms: float
+    blendshapes: tuple[tuple[str,float], ...] = ()
 
     @property
     def face_present(self):
