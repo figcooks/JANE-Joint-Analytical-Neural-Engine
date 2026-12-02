@@ -79,7 +79,7 @@ flowchart TD
     Facial --> Brows("Brows: elevation</br> and displacement")
     Facial --> Mouth("Mouth and lips:</br> MAR, stretch, corners")
     Facial --> Jaw("Jaw: projected</br> chin movement")
-    Brows --> Signals("Regional neutral calibration</br> and movement history")
+    Brows --> Signals("Regional neutral calibration</br> and movement </br> history")
     Mouth --> Signals
     Jaw --> Signals
 
