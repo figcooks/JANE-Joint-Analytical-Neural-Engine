@@ -6,7 +6,7 @@
 
 *Every detail tells a story.*
 
-![Stage](https://img.shields.io/badge/stage-v0.2.0%20validated-22D3EE?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.3.0%20validated-22D3EE?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7?style=flat-square)
@@ -14,7 +14,7 @@
 
 **Observational intelligence · Computer vision · Experimental multimodal AI**
 
-[Vision](#-vision) · [v0.2](#-current-milestone--v02) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
+[Vision](#-vision) · [v0.3](#-current-milestone--v03) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -30,9 +30,11 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 **v0.2.0 validation:** All 44 automated tests and all ten maintainer-run Windows acceptance checks passed. Live checks covered calibration, blink and closure counts, four-direction iris movement, tracking recovery, mirror consistency, a sustained 30-second benchmark and webcam release. See the [validation record](docs/VALIDATION.md).
 
-## ◈ Current milestone — v0.2
+## ◈ Current milestone — v0.3
 
-**Ocular Intelligence**
+**Spatial Intelligence**
+
+v0.3.0 fits head orientation and approximate translation from the same face landmarks used by the ocular engine. Press N to calibrate neutral. The preview shows axes, angular motion, movement events, an orientation cube and a scrolling graph. All 93 automated tests passed. The maintainer reported 18 of 18 live acceptance checks passed, including a 30-second hardware benchmark. Aggregate hardware measurements are unavailable. [Validation record](docs/VALIDATION.md) [Spatial settings, conventions and manual checks](docs/SPATIAL_INTELLIGENCE.md)
 
 The first milestone is a lightweight standalone Python application using an ordinary webcam and MediaPipe Face Landmarker. No cloud AI, API keys or dedicated GPU is required by design.
 
@@ -45,7 +47,7 @@ The first milestone is a lightweight standalone Python application using an ordi
 | Face availability | Clear face-present/no-face state without identity or emotion inference. |
 | Privacy controls | Explicit consent before capture; no recording, uploads or persistent face data. |
 
-v0.2 adds per-eye EAR and openness, calibration, bilateral blink timing and counting, unilateral and prolonged closures, relative iris motion, validity checks and a scrolling graph. Press C to calibrate. Use --no-ocular for face-only operation. See [ocular configuration and manual validation](docs/OCULAR_INTELLIGENCE.md).
+v0.2 adds per-eye EAR and openness, calibration, bilateral blink timing and counting, unilateral and prolonged closures, relative iris motion, validity checks and a scrolling graph. Press C to calibrate. Use --no-spatial for the v0.2 pipeline, or --no-spatial --no-ocular for face-only operation. See [ocular configuration and manual validation](docs/OCULAR_INTELLIGENCE.md).
 
 <!-- Add a real consented application screenshot or a synthetic demonstration here after v0.1 is validated. Do not commit a participant's raw camera frames without explicit permission. -->
 
@@ -76,7 +78,7 @@ The system separates capture, inference, geometric processing, telemetry and ren
 | Runtime interface | Native OpenCV window + CLI |
 | Testing | pytest |
 
-All v0.2 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
+All v0.3 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
 
 ## ◈ Getting started
 
@@ -124,6 +126,9 @@ Actual camera resolution and processed FPS may differ from the requested values.
 | `F` | Toggle mirrored preview |
 | O / E / I / G | Toggle ocular panel / eye contours / iris overlay / EAR graph |
 | C / R | Start or restart calibration / reset blink statistics |
+| S / A / D / W / T | Toggle spatial HUD / 3D axes / forward arrow with axes / orientation cube / spatial graph |
+| P | Toggle labeled PnP inliers and outliers |
+| N / X / U | Calibrate neutral head pose / reset movement statistics / show raw or smoothed absolute angles |
 | `Q` / `Esc` | Quit and release the camera |
 
 ### Tests and benchmarking
@@ -134,7 +139,7 @@ Actual camera resolution and processed FPS may differ from the requested values.
 .\.venv\Scripts\python.exe -m jane --benchmark-seconds 30
 ```
 
-Automated tests run without a webcam. The benchmark requires consent and a local camera. The initial performance goal is 20–30 processed FPS at 720p on suitable hardware; this is a target, not a measured result. The maintainer confirmed the sustained 30-second test passed. Its aggregate numerical output was unavailable during release preparation.
+Automated tests run without a webcam. The benchmark requires consent and a local camera. The initial performance goal is 20–30 processed FPS at 720p on suitable hardware; this is a target, not a measured result. For v0.2, the maintainer confirmed the sustained 30-second test passed. Its aggregate numerical output was unavailable during release preparation.
 
 ## ◈ Repository layout
 
@@ -167,7 +172,7 @@ JANE/
 
 - [x] **v0.1** — Camera pipeline and live facial mesh *(live mesh observed; sustained benchmark pending)*
 - [x] **v0.2** — Eye openness and blink measurement *(manually validated)*
-- [ ] **v0.3** — Head orientation estimation
+- [x] **v0.3** — Head orientation estimation *(manually validated)*
 - [ ] **v0.4** — Descriptive facial movement metrics
 - [ ] **v0.5** — Optional upper-body tracking
 - [ ] **v0.6** — Temporal processing and opt-in numerical observations
@@ -190,7 +195,7 @@ All future capabilities are proposals and subject to scientific feasibility, pri
 
 JANE is intended for educational research and voluntary simulations. Facial landmarks are estimates of geometry, not evidence of emotions, intent, honesty or guilt. Lighting, occlusion, camera angle and individual differences affect tracking quality. The one-face configuration limits returned results; it does not guarantee that only one person is present.
 
-The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.2. The planned system is not a substitute for validated forensic methods or human judgment.
+The project does not perform facial identification, covert monitoring, deception classification, psychological profiling or consequential assessment of real people. Camera access must be visible and consented. Raw video and persistent face data are excluded from v0.3. The planned system is not a substitute for validated forensic methods or human judgment.
 
 ## ◈ References
 

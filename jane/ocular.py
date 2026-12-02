@@ -48,7 +48,7 @@ class OcularEngine:
         if self.last is not None:
             self.history.append((self.last, (None,None), False))
 
-    def update(self, obs, dim=False):
+    def update(self, obs, dim=False, iris_limited=False):
         t = obs.timestamp_ms
         invalid_time = not isinstance(t, int) or t < 0 or (self.last is not None and t <= self.last)
         gap = self.last is not None and not invalid_time and t-self.last > self.s.max_gap_ms
@@ -81,7 +81,7 @@ class OcularEngine:
         for i, eye in enumerate(eyes):
             signal = self.ears[i]
             signal.add(t, ears[i])
-            pos = relative(eye, thresholds[i]+self.s.hysteresis)
+            pos = None if iris_limited else relative(eye, thresholds[i]+self.s.hysteresis)
             axes = self.axes[i]
             for j, axis in enumerate(axes):
                 if pos is None:
@@ -100,4 +100,6 @@ class OcularEngine:
         self.history.append((t, tuple(m.smooth for m in measurements), bool(event and event.kind=="BLINK")))
         while self.history and t-self.history[0][0] > self.s.graph_seconds*1000:
             self.history.popleft()
+        if iris_limited and quality == "VALID":
+            quality = "IRIS LIMITED BY POSE"
         return OcularObservation(tuple(measurements), quality, sum(ears)/2 if None not in ears else None)

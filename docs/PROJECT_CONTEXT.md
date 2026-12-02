@@ -2,7 +2,7 @@
 
 v0.2.0 is implemented and manually validated on Windows. The validation record distinguishes the ten live checks, the screenshot readings and synthetic timings. The originally supplied v0.1 brief below remains historical.
 
-The current authorized milestone is v0.2. The ocular engine extends existing observations with calibrated EAR, closure events and eye-local iris movement. See OCULAR_INTELLIGENCE.md for current behavior and limitations. v0.3 requires separate authorization.
+The current authorized milestone is v0.3.0. The spatial engine fits the existing face observation to an attributed canonical model. The maintainer reported 18 of 18 live v0.3 acceptance checks passed. See VALIDATION.md for the outcomes and SPATIAL_INTELLIGENCE.md for coordinate conventions and limitations. The v0.2 release record below is historical. The ocular engine extends existing observations with calibrated EAR, closure events and eye-local iris movement. See OCULAR_INTELLIGENCE.md for current behavior and limitations. v0.4 requires separate authorization.
 
 The complete supplied master brief follows as a historical snapshot. JANE_Prompt.md is the master specification in this checkout. Interpret Antigravity workspace instructions as Codex workspace instructions. AGENTS.md governs ongoing development. See VALIDATION.md for observed results and IMPLEMENTATION_PLAN.md for the v0.1 sequence. Later milestones require explicit authorization.
 

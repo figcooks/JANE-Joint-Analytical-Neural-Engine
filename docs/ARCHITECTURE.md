@@ -9,3 +9,7 @@ The renderer clips finite coordinates, checks Tasks tessellation indices, draws 
 ## v0.2 ocular path
 
 One Face Landmarker call supplies the same FrameObservation to the mesh and OcularEngine. Pixel-space eye geometry feeds calibration, raw hysteresis detection, display smoothing and eye-local iris motion. OcularObservation carries current per-eye measurements. Geometry renders before mirroring and text and the history graph render after it. Invalid reads interrupt temporal continuity. The benchmark times ocular analysis separately and reports the fraction of frames lacking paired EAR. Processing latency covers inference through display and keyboard polling, excluding acquisition.
+
+## v0.3.0 spatial engine
+
+The face observation feeds SpatialEngine before ocular processing. Camera intrinsics are cached by resolution and settings. PnP produces a model-to-camera transform and inlier fit diagnostics. SpatialEngine owns the neutral reference, SO(3) filter, derivatives, event state and bounded histories. A single pose-limited flag reaches the iris measurement path. Blink and EAR processing retain their independent state. Project axes before preview mirroring; draw text and graphs afterward.

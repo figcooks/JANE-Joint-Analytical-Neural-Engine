@@ -60,3 +60,47 @@ The maintainer reported **10/10 passed** on the local Windows development machin
 **Release regression.** On the v0.2 implementation branch, all 44 automated tests passed in 2.35 seconds, including the original 19 v0.1 tests. Package consistency, compilation and CLI help passed. Release preparation used no webcam. The manual report confirms shutdown and release generally; it does not enumerate individual exit paths.
 
 **Rolling BPM review.** The detector counts ordinary bilateral blink completions in the trailing window, drops a completion exactly one window old, and divides by the configured full window in minutes. With the default 60 seconds, three completed blinks in the first 15 seconds display 3 BPM. The elapsed-time extrapolation would be 12 per minute. The HUD uses the former definition during startup and after a reset. Missing tracking supplies no inferred events. This matches the documented behavior.
+
+## v0.3.0 spatial engine
+
+All 84 automated tests passed on the Windows development machine, including all 44 earlier tests. CLI help, dependency consistency and compilation succeeded. A synthetic preview exercised spatial, ocular and face rendering through one Face Landmarker call. Tests cover both solvers, signed and compound rotations, camera calibration inputs, singularities and wrapping, inlier rejection, invalid depth, motion, loss/recovery, neutral calibration, six movement directions, rapid rotation, projection mirroring and iris gating.
+
+A spatial-only benchmark processed 1,200 valid 1280x720 synthetic projections at simulated 33 ms intervals, cycling 120 poses with seeded 0.35-pixel coordinate noise and one displaced landmark every tenth frame. Update latency in one measured run was 0.501 ms mean, 0.464 ms median and 0.616 ms p95. Raw rotation error was 0.090 degrees mean and 0.106 degrees p95. Inlier reprojection RMSE was 0.346 px mean and 0.358 px p95. Input generation, inference, rendering and camera acquisition are outside this timing. The ground truth and solver share a face model. Quantitative live head-angle accuracy and end-to-end FPS remain unreported. The participant-run acceptance results follow below.
+
+## v0.3 calibration stabilization
+
+The reported live sessions returned 11/13 inliers and 0.93 to 1.81 px inlier RMSE. The earlier calibration collected only frames marked VALID, so each frame with an excluded correspondence was skipped even when its inlier fit was stable. The revised calibration evaluates inlier count, distribution, and pixel and span-relative residual limits before applying the existing temporal checks. A synthetic sequence with two persistently excluded landmarks and low nonzero RMSE calibrated successfully while every pose still reported DEGRADED. The IDs in that synthetic test were deliberately selected. Live outlier IDs require a fresh diagnostic run.
+
+All 93 tests passed, including 84 existing tests and nine stabilization cases. The new cases exercise the 11/13 sequence, geometry and residual guards, short and interrupted attempts, unstable rotation, cube and graph behavior, and stationary jitter followed by rapid rotation. Dependency consistency, compilation and CLI help passed.
+
+The repeated 1,200-frame synthetic benchmark measured 0.766 ms mean, 0.676 ms median and 1.079 ms p95 for the spatial update. Mean and p95 raw orientation error were 0.090 and 0.106 degrees. Inlier RMSE was 0.346 px mean and 0.358 px p95. The timed update excludes capture, inference and rendering. The live retest is recorded below.
+
+
+## v0.3.0 live acceptance
+
+On 2 December 2026, the maintainer reported **18/18 checks passed** on the local Windows development machine.
+
+| Check | Result |
+|---|---|
+| Neutral spatial calibration succeeds | PASS |
+| Calibration progress and sample counts render correctly | PASS |
+| Calibration failure reasons are informative | PASS |
+| P toggles inlier and outlier diagnostics | PASS |
+| Neutral-relative angles approach zero | PASS |
+| Yaw direction is correct | PASS |
+| Pitch direction is correct | PASS |
+| Roll direction is correct | PASS |
+| Orientation cube clearly represents rotation | PASS |
+| Projected 3D axes follow head movement | PASS |
+| Spatial graph displays small rotations | PASS |
+| Angular velocity responds to movement | PASS |
+| Relative translation responds to movement | PASS |
+| Mirroring preserves numerical conventions | PASS |
+| Tracking loss and recovery work correctly | PASS |
+| Ocular calibration and blink detection remain functional | PASS |
+| 30-second hardware benchmark passes | PASS |
+| Camera releases correctly after exiting | PASS |
+
+The maintainer reported the hardware benchmark outcome without aggregate measurements. No saved aggregate output was found in the workspace. The synthetic timings above describe the camera-free spatial computation.
+
+The full automated regression suite was rerun and all 93 tests passed in 3.71 seconds.

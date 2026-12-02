@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.0 - Spatial Intelligence (unreleased)
+
+Adds CPU head pose fitting, neutral calibration, angular motion and geometric movement events, approximate translation, pose-aware iris validity, projected axes, a cube, a graph and spatial benchmark statistics. Reuses the existing Face Landmarker and installed dependencies. The maintainer reported 18 of 18 live acceptance checks passed, including the 30-second hardware benchmark and camera release. See the [validation record](docs/VALIDATION.md).
+
+- Allow stable, well-supported RANSAC fits to contribute to neutral calibration even when some landmarks are excluded. Add progress, failure reasons and optional correspondence diagnostics. Improve cube depth cues and small-angle graph scaling.
+
 ## v0.2.0 - Ocular Intelligence
 
 Added in-memory per-eye calibration, raw and smoothed EAR, timestamped blink and closure events, relative iris measurements, validity checks, ocular overlays and a rolling graph. Benchmark output includes ocular and processing latency and the invalid measurement rate.

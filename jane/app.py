@@ -2,6 +2,8 @@ import json
 import platform
 import sys
 from time import perf_counter_ns
+from .spatial.engine import SpatialEngine
+from .spatial.overlay import draw as spatial_panel
 from .ocular import OcularEngine
 from .ocular_overlay import panel
 from collections import deque
@@ -23,6 +25,10 @@ def preview(cap, engine, settings):
     display = Display(mirror=settings.mirror)
     ocular = OcularEngine(settings) if settings.ocular else None
     display.contour = display.iris = settings.eye_overlay
+    spatial = SpatialEngine(settings) if settings.spatial else None
+    display.axes,display.widget = settings.axes,settings.widget
+    spatial_times, errors = deque(maxlen=100_000), deque(maxlen=100_000)
+    accepted = 0
     ocular_times = deque(maxlen=100_000)
     processing_times = deque(maxlen=100_000)
     valid = 0
@@ -32,6 +38,7 @@ def preview(cap, engine, settings):
     start = perf_counter()
     frame_id = failures = 0
     actual = None
+    first_completion = None
     while True:
         if settings.benchmark_seconds and perf_counter() - start >= settings.benchmark_seconds:
             break
@@ -39,6 +46,8 @@ def preview(cap, engine, settings):
         if not valid_frame(ok, frame):
             if ocular:
                 ocular.interrupt()
+            if spatial and spatial.last_time is not None:
+                spatial.interrupt(spatial.last_time)
             failures += 1
             if failures >= 10:
                 raise RuntimeError("Camera returned ten invalid frames. Reconnect it or try a different camera index.")
@@ -48,17 +57,28 @@ def preview(cap, engine, settings):
         processing_start = perf_counter_ns()
         obs = observe(engine, frame, frame_id, clock.next())
         actual = (obs.frame_width, obs.frame_height)
+        pose = None
+        if spatial:
+            spatial_start = perf_counter_ns()
+            pose = spatial.update(obs)
+            if settings.benchmark_seconds:
+                spatial_times.append((perf_counter_ns()-spatial_start)/1e6)
+                if pose:
+                    accepted += 1
+                    errors.append(pose.pose.rmse)
         reading = None
         if ocular:
             ocular_start = perf_counter_ns()
             dim = frame[::32, ::32].mean() < 18
-            reading = ocular.update(obs, dim)
+            reading = ocular.update(obs, dim, bool(pose and pose.iris_limited))
             if settings.benchmark_seconds:
                 ocular_times.append((perf_counter_ns()-ocular_start)/1e6)
                 valid += reading.combined_ear is not None
-        image = render(frame, obs, edges, display, rate.fps, reading)
+        image = render(frame, obs, edges, display, rate.fps, reading, pose)
         if ocular:
             panel(image, ocular, reading, display, (perf_counter_ns()-session_start)/1e9)
+        if spatial:
+            spatial_panel(image,spatial,pose,display)
         cv2.imshow(TITLE, image)
         key = cv2.waitKey(1)
         quit_requested = display.key(key)
@@ -68,20 +88,32 @@ def preview(cap, engine, settings):
         if ocular and chr(key & 255).lower() == "r":
             ocular.blinks.reset()
             ocular.history.clear()
+        if spatial and chr(key & 255).lower() == 'n':
+            spatial.calibrate(obs.timestamp_ms)
+        if spatial and chr(key & 255).lower() == 'x':
+            spatial.reset()
         now = perf_counter()
         if settings.benchmark_seconds:
             processing_times.append((perf_counter_ns()-processing_start)/1e6)
             durations.append(obs.inference_ms)
             if rate.times and now > rate.times[-1]:
                 speeds.append(1 / (now - rate.times[-1]))
+        if first_completion is None:
+            first_completion = now
         rate.complete(now)
         frame_id += 1
         if quit_requested or cv2.getWindowProperty(TITLE, cv2.WND_PROP_VISIBLE) == 0:
             break
     if settings.benchmark_seconds:
-        print(json.dumps(dict(frames=frame_id, elapsed_seconds=perf_counter() - start,
+        mean_loop_fps = None
+        if frame_id > 1 and now > first_completion:
+            mean_loop_fps = (frame_id-1)/(now-first_completion)
+        print(json.dumps(dict(frames=frame_id, mean_loop_fps=mean_loop_fps, elapsed_seconds=perf_counter() - start,
                               sample_limit=durations.maxlen, resolution=actual,
                               ocular_ms=stats(ocular_times), processing_ms=stats(processing_times),
+                              spatial_ms=stats(spatial_times), reprojection_px=stats(errors),
+                              valid_pose=accepted if spatial else None,
+                              invalid_pose_rate=1-accepted/frame_id if spatial and frame_id else None,
                               valid_ocular=valid if ocular else None,
                               invalid_ocular_rate=1-valid/frame_id if ocular and frame_id else None,
                               inference_ms=stats(durations), interval_fps=stats(speeds),

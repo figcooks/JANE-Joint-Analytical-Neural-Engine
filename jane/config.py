@@ -30,14 +30,41 @@ class Settings:
     blink_window_seconds: float = 60
     max_gap_ms: int = 180
     graph_seconds: float = 12
+    spatial: bool = True
+    axes: bool = True
+    widget: bool = True
+    pose_method: str = "ransac"
+    fov: float = 60
+    intrinsics: tuple | None = None
+    distortion: tuple = (0.,0.,0.,0.,0.)
+    rotation_alpha: float = .6
+    spatial_diagnostics: bool = False
+    neutral_seconds: float = 5
+    max_reprojection: float = 5
+    min_points: int = 8
+    move_entry: float = 15
+    move_exit: float = 10
+    move_ms: int = 150
+    rapid_speed: float = 90
+    pose_gap_ms: int = 180
+    pose_graph_seconds: float = 12
 
 
 def parse(argv=None):
-    p = argparse.ArgumentParser(description="JANE v0.2 ocular intelligence",
+    p = argparse.ArgumentParser(description="JANE v0.3.0 spatial intelligence",
         epilog="M mesh, L points, B box, H system HUD, F mirror, O ocular HUD, E eye contours, "
-               "I irises, G graph, C calibrate, R reset counts, Q/Esc quit.")
-    for key in ("ocular", "eye_overlay"):
+               "I irises, G graph, C calibrate, R reset counts. S spatial HUD, A axes, P PnP points, D forward arrow, W cube, T pose graph, N neutral, X reset motion, U raw/smooth, Q/Esc quit.")
+    for key in ("ocular", "eye_overlay", "spatial", "axes", "widget"):
         p.add_argument("--"+key.replace("_","-"), action=argparse.BooleanOptionalAction, default=True)
+    p.add_argument("--pose-method",choices=("ransac","iterative"),default="ransac")
+    p.add_argument("--intrinsics",type=float,nargs=4,metavar=("FX","FY","CX","CY"))
+    p.add_argument("--distortion",type=float,nargs="+",default=Settings.distortion)
+    p.add_argument("--spatial-diagnostics", action="store_true", help="Print local calibration counts and rejected vertex IDs")
+    spatial_numbers = ("fov","rotation_alpha","neutral_seconds","max_reprojection","min_points",
+                       "move_entry","move_exit","move_ms","rapid_speed","pose_gap_ms","pose_graph_seconds")
+    for key in spatial_numbers:
+        default = getattr(Settings,key)
+        p.add_argument("--"+key.replace("_","-"),type=int if key in ("min_points","move_ms","pose_gap_ms") else float,default=default)
     ocular_numbers = ("ear_alpha", "calibration_seconds", "left_threshold", "right_threshold",
                       "hysteresis", "min_blink_ms", "prolonged_ms", "blink_window_seconds",
                       "max_gap_ms", "graph_seconds")
@@ -50,7 +77,19 @@ def parse(argv=None):
     p.add_argument("--no-mirror", dest="mirror", action="store_false")
     for key in ("detection", "presence", "tracking"):
         p.add_argument("--" + key, type=float, default=0.5, help="Model threshold (0 to 1)")
-    s = Settings(**vars(p.parse_args(argv)))
+    args = p.parse_args(argv)
+    if args.intrinsics is not None:
+        args.intrinsics = tuple(args.intrinsics)
+        if min(args.intrinsics[:2])<=0 or not all(map(isfinite,args.intrinsics)):
+            p.error("intrinsics require finite values and positive focal lengths")
+    args.distortion = tuple(args.distortion)
+    if len(args.distortion) not in (4,5,8,12,14) or not all(map(isfinite,args.distortion)):
+        p.error("invalid OpenCV distortion coefficients")
+    s = Settings(**vars(args))
+    if (any(not isfinite(getattr(s,k)) or getattr(s,k)<=0 for k in spatial_numbers)
+            or not 1<s.fov<179 or s.rotation_alpha>1 or not 6<=s.min_points<=13
+            or not s.move_exit<s.move_entry<180):
+        p.error("invalid spatial geometry, timing, smoothing or event thresholds")
     if s.camera < 0 or min(s.width, s.height, s.fps) < 1:
         p.error("camera must be nonnegative and dimensions and FPS must be positive")
     if s.benchmark_seconds is not None and s.benchmark_seconds < 1:

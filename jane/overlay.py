@@ -3,9 +3,10 @@ from dataclasses import dataclass
 import cv2
 
 from . import ocular_overlay
+from .spatial.overlay import axes
 from .geometry import bounds, project
 
-TITLE = "JANE | Ocular Intelligence v0.2"
+TITLE = "JANE | Spatial Intelligence v0.3.0"
 CYAN = (238, 211, 34)
 WHITE = (249, 245, 241)
 GREEN = (153, 211, 52)
@@ -24,16 +25,25 @@ class Display:
     box: bool = True
     hud: bool = True
 
+    spatial_hud: bool = True
+    axes: bool = True
+    widget: bool = True
+    pose_graph: bool = True
+    raw_pose: bool = False
+    pnp_points: bool = False
+    forward: bool = False
+
     def key(self, code):
         char = chr(code & 255).lower()
         field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror",
-                 "o":"ocular_hud", "e":"contour", "i":"iris", "g":"graph"}.get(char)
+                 "o":"ocular_hud", "e":"contour", "i":"iris", "g":"graph", "s":"spatial_hud", "a":"axes", "w":"widget",
+                 "t":"pose_graph", "u":"raw_pose", "d":"forward", "p":"pnp_points"}.get(char)
         if field:
             setattr(self, field, not getattr(self, field))
         return char in ("q", "\x1b")
 
 
-def render(frame, obs, edges, display, fps, ocular=None):
+def render(frame, obs, edges, display, fps, ocular=None, spatial=None):
     points = [project(p, obs.frame_width, obs.frame_height) for p in obs.landmarks]
     if display.mesh:
         for a, b in edges:
@@ -48,8 +58,19 @@ def render(frame, obs, edges, display, fps, ocular=None):
         cv2.rectangle(frame, *box, GREEN, 1)
     if ocular is not None:
         ocular_overlay.geometry(frame, ocular, display)
+    if display.axes and spatial:
+        axes(frame,spatial,display.forward)
     if display.mirror:
         frame = cv2.flip(frame, 1)
+    if display.pnp_points and spatial:
+        pose = spatial.pose
+        for index, pixel, kept in zip(pose.indices, pose.pixels, pose.mask):
+            xy = tuple(round(v) for v in pixel)
+            if display.mirror:
+                xy = frame.shape[1]-1-xy[0], xy[1]
+            color = GREEN if kept else (50,50,255)
+            cv2.circle(frame,xy,4,color,2)
+            cv2.putText(frame,str(index),(xy[0]+4,xy[1]-4),0,.35,color,1)
     lines = [("LOCAL | CAMERA ACTIVE", GREEN)]
     if display.hud:
         rate = f"{fps:.1f}" if fps is not None else "--"
