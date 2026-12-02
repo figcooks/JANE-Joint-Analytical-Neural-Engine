@@ -52,6 +52,19 @@ JANE is a CPU-first Windows desktop application that estimates head orientation 
 
 ## ◈ Architecture
 
+### How the architecture evolved
+
+| Version | What changed | How it connects |
+|---|---|---|
+| **v0.1 · Visual Intelligence** | Established consent-gated OpenCV capture, CPU face landmark inference, and the local preview. | One timed frame observation supplies the landmarks used by the mesh overlay and runtime telemetry. [Architecture notes](docs/ARCHITECTURE.md) |
+| **v0.2 · Ocular Intelligence** | Added eye-local geometry, neutral eye calibration, and time-based blink detection. | The ocular engine reads the existing landmarks and maintains its own calibration, event state, and EAR history. [Ocular guide](docs/OCULAR_INTELLIGENCE.md) |
+| **v0.3 · Spatial Intelligence** | Added head pose via OpenCV PnP, neutral-relative orientation, and motion tracking. | The spatial engine fits the shared landmarks to a canonical face model. Its pose estimate helps determine when iris measurements are reliable. [Spatial guide](docs/SPATIAL_INTELLIGENCE.md) |
+| **v0.4 · Facial Kinematics** | Added face-local brow, lip, mouth, and chin measurements with region-specific calibration. | The facial engine reads the same landmarks and uses the spatial fit to assess regional validity. Optional blendshapes come from the same MediaPipe call. [Facial guide](docs/FACIAL_KINEMATICS.md) |
+
+### Shared frame pipeline
+
+The diagram shows the capture and rendering path introduced in v0.1. The ocular, spatial, and facial engines now run between the frame observation and the preview.
+
 ```mermaid
 flowchart TD
     A[Participant consent] --> B[OpenCV camera]
@@ -64,7 +77,7 @@ flowchart TD
     G --> H
 ```
 
-Each frame goes through the face landmarker once. The facial, spatial and ocular engines use the same landmarks, and numerical pose uses the original camera coordinates even when the preview is mirrored. [Architecture notes](docs/ARCHITECTURE.md)
+Each frame goes through the face landmarker once. The spatial engine runs first so the ocular and facial engines can use its pose estimate. Numerical pose uses the original camera coordinates even when the preview is mirrored.
 
 ## ◈ Technology stack
 
