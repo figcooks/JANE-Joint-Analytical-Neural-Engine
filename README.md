@@ -28,17 +28,18 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 > Observe → Quantify → Validate → Contextualize
 
-**v0.2.0 validation:** All 44 automated tests and all ten maintainer-run Windows acceptance checks passed. Live checks covered calibration, blink and closure counts, four-direction iris movement, tracking recovery, mirror consistency, a sustained 30-second benchmark and webcam release. See the [validation record](docs/VALIDATION.md).
-
 ## ◈ Current milestone — v0.3
 
 **Spatial Intelligence**
 
-v0.3.0 fits head orientation and approximate translation from the same face landmarks used by the ocular engine. Press N to calibrate neutral. The preview shows axes, angular motion, movement events, an orientation cube and a scrolling graph. All 93 automated tests passed. The maintainer reported 18 of 18 live acceptance checks passed, including a 30-second hardware benchmark. Aggregate hardware measurements are unavailable. [Validation record](docs/VALIDATION.md) [Spatial settings, conventions and manual checks](docs/SPATIAL_INTELLIGENCE.md)
+JANE is a CPU-first Windows desktop application that estimates head orientation and approximate movement from a single MediaPipe Face Landmarker observation. The preview combines the facial mesh, ocular measurements, and spatial tracking.
 
-The first milestone is a lightweight standalone Python application using an ordinary webcam and MediaPipe Face Landmarker. No cloud AI, API keys or dedicated GPU is required by design.
+- **Spatial tracking** shows yaw, pitch, roll, angular motion, and translation relative to a neutral pose. Use the projected axes, orientation cube, and graph to see how the estimate changes as you move. [Spatial guide](docs/SPATIAL_INTELLIGENCE.md)
+- **Ocular tracking** measures eye openness and blink duration, counts closures, shows relative iris movement, and plots the eye aspect ratio (EAR). [Ocular guide](docs/OCULAR_INTELLIGENCE.md)
 
-| Implemented v0.1 feature | Description |
+**Validation.** All 93 automated tests passed. The maintainer reported 18 of 18 live Windows checks passed, including the 30-second hardware benchmark and camera release. Aggregate hardware measurements are unavailable. [Validation record](docs/VALIDATION.md#v030-live-acceptance)
+
+| Core feature | Description |
 |---|---|
 | Camera pipeline | Local webcam capture, configurable resolution and clean resource management. |
 | Facial geometry | A single-face landmark model producing up to 478 estimated landmark points per detected face. |
@@ -46,10 +47,6 @@ The first milestone is a lightweight standalone Python application using an ordi
 | Runtime telemetry | Actual processing FPS, frame resolution and inference latency. |
 | Face availability | Clear face-present/no-face state without identity or emotion inference. |
 | Privacy controls | Explicit consent before capture; no recording, uploads or persistent face data. |
-
-v0.2 adds per-eye EAR and openness, calibration, bilateral blink timing and counting, unilateral and prolonged closures, relative iris motion, validity checks and a scrolling graph. Press C to calibrate. Use --no-spatial for the v0.2 pipeline, or --no-spatial --no-ocular for face-only operation. See [ocular configuration and manual validation](docs/OCULAR_INTELLIGENCE.md).
-
-<!-- Add a real consented application screenshot or a synthetic demonstration here after v0.1 is validated. Do not commit a participant's raw camera frames without explicit permission. -->
 
 ## ◈ Architecture
 
@@ -65,7 +62,7 @@ flowchart TD
     G --> H
 ```
 
-The system separates capture, inference, geometric processing, telemetry and rendering. This allows future modules to consume consistent observation data without coupling the underlying computer vision engine to a particular interface.
+Each frame goes through the face landmarker once. The spatial and ocular engines use the same landmarks, and numerical pose uses the original camera coordinates even when the preview is mirrored. [Architecture notes](docs/ARCHITECTURE.md)
 
 ## ◈ Technology stack
 
@@ -82,7 +79,7 @@ All v0.3 processing remains on the device. Future web interfaces, audio engines 
 
 ## ◈ Getting started
 
-> Run these commands from the repository root in Windows PowerShell. This installation uses Python 3.13.2 because Python 3.11 was unavailable. Direct dependency versions are pinned in the requirements files.
+> Run these commands from the repository root in Windows PowerShell. JANE was tested with Python 3.13.2. Direct dependency versions are pinned in the requirements files.
 
 ### Prerequisites
 
@@ -113,7 +110,7 @@ Type YES at the consent prompt to enable capture. Keep other people out of the f
 .\.venv\Scripts\python.exe -m jane --camera 0 --width 1280 --height 720 --fps 30
 ```
 
-Actual camera resolution and processed FPS may differ from the requested values. Use `python -m jane --help` inside an activated environment, or the equivalent virtual environment executable above, for available arguments.
+With the preview focused, press **N** and hold a comfortable forward-facing pose to set your neutral orientation. Press **C** to calibrate eye openness and **P** to inspect which landmarks support the pose estimate. Use `--no-spatial` to run the ocular pipeline or `--no-spatial --no-ocular` for the mesh-only preview. Actual camera resolution and processed FPS may differ from the requested values. Use `python -m jane --help` inside an activated environment, or the equivalent virtual environment executable above, for available arguments.
 
 ### Keyboard controls
 
@@ -139,7 +136,7 @@ Actual camera resolution and processed FPS may differ from the requested values.
 .\.venv\Scripts\python.exe -m jane --benchmark-seconds 30
 ```
 
-Automated tests run without a webcam. The benchmark requires consent and a local camera. The initial performance goal is 20–30 processed FPS at 720p on suitable hardware; this is a target, not a measured result. For v0.2, the maintainer confirmed the sustained 30-second test passed. Its aggregate numerical output was unavailable during release preparation.
+Automated tests run without a webcam. The 30-second live benchmark requires camera consent and prints aggregate loop FPS, inference and processing latencies, pose validity, and reprojection error to the terminal. To time the spatial update in isolation with synthetic landmarks, run `.\.venv\Scripts\python.exe -m pytest -qs tests/test_spatial.py::test_synthetic_benchmark`.
 
 ## ◈ Repository layout
 
