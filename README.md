@@ -76,8 +76,8 @@ flowchart TD
     Spatial -.->|Pose limits| Ocular
     Spatial -.->|Regional validity| Facial
 
-    Facial --> Brows("Brows: elevation</br> and displacement")
-    Facial --> Mouth("Mouth and lips:</br> MAR, stretch, corners")
+    Facial --> Brows("Brows: elevation</br> and </br>displacement")
+    Facial --> Mouth("Mouth and lips:</br> MAR, stretch & </br> corners")
     Facial --> Jaw("Jaw: projected</br> chin movement")
     Brows --> Signals("Regional neutral calibration</br> and movement </br> history")
     Mouth --> Signals
