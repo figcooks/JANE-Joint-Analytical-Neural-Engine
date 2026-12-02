@@ -70,20 +70,20 @@ flowchart TD
     Capture("v0.1 - Consent-gated webcam capture") --> Landmarker("Shared CPU Face Landmarker")
     Landmarker --> Observation("One frame observation: up to 478 landmarks and optional blendshapes")
 
-    Observation --> Ocular("v0.2 - Ocular: EAR, blinks, iris")
-    Observation --> Spatial("v0.3 - Spatial: head pose and fit quality")
-    Observation --> Facial("v0.4 - Facial Kinematics")
+    Observation --> Ocular("v0.2 - Ocular:</br> EAR, blinks, iris")
+    Observation --> Spatial("v0.3 - Spatial:</br> head pose and fit quality")
+    Observation --> Facial("v0.4 - Facial </br> Kinematics")
     Spatial -.->|Pose limits| Ocular
     Spatial -.->|Regional validity| Facial
 
-    Facial --> Brows("Brows: elevation and displacement")
-    Facial --> Mouth("Mouth and lips: MAR, stretch, corners")
-    Facial --> Jaw("Jaw: projected chin movement")
-    Brows --> Signals("Regional neutral calibration and movement history")
+    Facial --> Brows("Brows: elevation</br> and displacement")
+    Facial --> Mouth("Mouth and lips:</br> MAR, stretch, corners")
+    Facial --> Jaw("Jaw: projected</br> chin movement")
+    Brows --> Signals("Regional neutral calibration</br> and movement history")
     Mouth --> Signals
     Jaw --> Signals
 
-    Signals --> HUD("JANE Visual Intelligence HUD")
+    Signals --> HUD("JANE Visual</br> Intelligence HUD")
     Ocular --> HUD
     Spatial --> HUD
 
