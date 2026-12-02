@@ -1,4 +1,5 @@
 <div align="center">
+<img width="735" height="245" alt="header red jhon logo the mentalist" src="https://github.com/user-attachments/assets/3320e6fa-22a2-4fe4-9ea8-3cc88706d2b8" />
 
 # J A N E
 
