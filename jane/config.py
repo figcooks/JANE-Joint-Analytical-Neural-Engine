@@ -13,7 +13,22 @@ class Settings:
     height: int = 720
     fps: int = 30
     model: Path = MODEL
+    display_width: int = 0
+    display_height: int = 0
+    fullscreen: bool = False
+    reduced_rendering: bool = False
+    body_window: bool = True
     mirror: bool = True
+    body: bool = False
+    body_model: Path = MODEL.with_name("pose_landmarker_lite.task")
+    body_hz: float = 12
+    body_visibility_threshold: float = .5
+    body_presence_threshold: float = .5
+    body_diagnostics: bool = False
+    body_stale_ms: float = 250
+    body_event_degrees: float = 20
+    body_event_distance: float = .2
+    body_event_seconds: float = .15
     benchmark_seconds: int | None = None
     detection: float = 0.5
     presence: float = 0.5
@@ -66,7 +81,7 @@ class Settings:
 
 
 def parse(argv=None):
-    p = argparse.ArgumentParser(description="JANE v0.4.0 facial kinematics",
+    p = argparse.ArgumentParser(description="JANE v0.5.0 body kinematics",
         epilog="M mesh, L points, B box, H system HUD, F mirror, O ocular HUD, E eye contours, "
                "I irises, G graph, C calibrate, R reset counts. S spatial HUD, A axes, P PnP points, D forward arrow, W cube, T pose graph, N neutral, X reset motion, U raw/smooth. "
                "K facial HUD, J jaw, V brows, Y lips, Z facial neutral, 1 facial graph, 2 blendshapes, 3 reset facial events. Q/Esc quit.")
@@ -104,7 +119,27 @@ def parse(argv=None):
     p.add_argument("--no-mirror", dest="mirror", action="store_false")
     for key in ("detection", "presence", "tracking"):
         p.add_argument("--" + key, type=float, default=0.5, help="Model threshold (0 to 1)")
+    p.add_argument("--body", action=argparse.BooleanOptionalAction, default=False,
+                   help="Space toggles clean preview. Tab cycles graphs. 4 panel, 5 skeleton, 6 calibrate, 7 history, 8 quality, 9 reset events, 0 expand")
+    p.add_argument("--body-model", type=Path, default=Settings.body_model)
+    p.add_argument("--body-diagnostics", action="store_true")
+    for name in ("body_hz", "body_visibility_threshold", "body_presence_threshold", "body_stale_ms",
+                 "body_event_degrees", "body_event_distance", "body_event_seconds"):
+        p.add_argument("--"+name.replace("_","-"), type=float, default=getattr(Settings,name))
+    for axis,default in (("width",1920),("height",1080)):
+        p.add_argument("--display-"+axis,type=int,default=default)
+        p.add_argument("--capture-"+axis,dest=axis,type=int,default=argparse.SUPPRESS)
+    p.add_argument("--fullscreen",action="store_true")
+    p.add_argument("--reduced-rendering",action="store_true")
+    p.add_argument("--body-window",action=argparse.BooleanOptionalAction,default=True)
     args = p.parse_args(argv)
+    if not (640<=args.display_width<=3840 and 360<=args.display_height<=2160):
+        p.error("Display dimensions must be within 640x360 to 3840x2160")
+    if not all(isfinite(x) and x > 0 for x in (args.body_event_degrees,args.body_event_distance,args.body_event_seconds)):
+        p.error("Body event thresholds must be finite and positive")
+    if not (5 <= args.body_hz <= 30 and 0 <= args.body_visibility_threshold <= 1
+            and 0 <= args.body_presence_threshold <= 1 and 0 < args.body_stale_ms < 10000):
+        p.error("Body rate must be 5–30 Hz, thresholds 0–1 and freshness limit between 0 and 10000 ms")
     if args.intrinsics is not None:
         args.intrinsics = tuple(args.intrinsics)
         if min(args.intrinsics[:2])<=0 or not all(map(isfinite,args.intrinsics)):

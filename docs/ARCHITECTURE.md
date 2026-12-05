@@ -1,5 +1,11 @@
 # Runtime architecture
 
+## v0.5 runtime
+
+The [Full HD compositor](V0.5_FULL_HD_INTERFACE.md) fits annotated capture pixels into a separate canvas. Models reuse one RGB image. The synchronous loop refreshes expensive panels independently of inference. [Profiling details](V0.5_PERFORMANCE_STABILIZATION.md)
+
+One capture feeds the existing face path and an optional synchronous Pose Lite path. Runtime schedules inference and passes immutable timestamped samples to Body. Only fresh samples advance regional signals. Rendering mirrors coordinates separately. Context managers close both models. See [body architecture](BODY_KINEMATICS.md). Earlier sections describe the facial foundation.
+
 The CLI validates settings, checks the model path and asks the participant for consent. After YES, the program constructs one CPU Face Landmarker, opens the camera, and requests the configured capture size and rate. Nested context managers release the camera and model even on exceptions. The preview closes HighGUI windows on exit.
 
 Each valid BGR frame becomes a contiguous RGB MediaPipe image with a strictly increasing monotonic millisecond timestamp. The synchronous VIDEO call yields at most one face. Each immutable observation owns its landmarks and actual frame dimensions. Empty observations remove geometry immediately. Coordinates are normalized model outputs, including model-relative z.

@@ -106,7 +106,8 @@ class FacialEngine:
                 elif name == "mouth" and "opening" not in vals:
                     rejected[name] = "inner lip geometry unavailable"
         calibrating = self.cal.start_ms is not None
-        if valid_time and self.cal.update(t,measured,unavailable | rejected):
+        from ..profile import timed
+        if valid_time and timed('facial_calibration',self.cal.update,t,measured,unavailable | rejected):
             self.reset_events()
             self.previous.clear()
         rows,channels = {},{}
@@ -154,7 +155,7 @@ class FacialEngine:
             if mouth is not None and "left_y" in mouth:
                 corner = mouth["right_y"]-mouth["left_y"]  # positive means greater upward left movement
         if valid_time:
-            marked = self.events.update(t,channels)
+            marked = timed('facial_events',self.events.update,t,channels)
             graph_brows = [row.get("height") if row else None for row in (left,right)]
             mar = rows["mouth"].smooth
             trace = (*graph_brows, mar.get("mar") if mar else None,

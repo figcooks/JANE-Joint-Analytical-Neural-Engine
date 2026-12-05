@@ -1,4 +1,5 @@
 import cv2
+from ..typography import write
 import numpy as np
 
 from .rotations import angles
@@ -29,7 +30,7 @@ def axes(frame,reading,forward=False):
             cv2.arrowedLine(frame,origin,ends[-1],(255,255,255),2,cv2.LINE_AA)
 
 
-def draw(frame,engine,reading,display):
+def draw(frame,engine,reading,display,docked=False):
     h,w = frame.shape[:2]
     area = min(w,390)
     if display.spatial_hud:
@@ -57,15 +58,16 @@ def draw(frame,engine,reading,display):
                      f"Accel XYZ deg/s2   {vector(reading.acceleration)}",
                      f"RMSE {reading.pose.rmse:.2f}px   Inliers {reading.pose.inliers}/{reading.pose.count}"]
         rows.append(engine.events.last.name if engine.events.last else "Event --")
-        y = max(94,h-len(rows)*18-6)
-        cv2.rectangle(frame,(0,y),(area,y+len(rows)*18+5),(41,28,19),-1)
+        step = min(24,256//len(rows)) if docked else 18
+        y = 146 if docked else max(94,h-len(rows)*18-6)
+        cv2.rectangle(frame,(0,y),(area,y+len(rows)*step+5),(41,28,19),-1)
         for i,line in enumerate(rows):
-            cv2.putText(frame,line,(5,y+16+18*i),cv2.FONT_HERSHEY_SIMPLEX,.45,(249,245,241),1,cv2.LINE_AA)
+            write(frame,line,7,y+step-4+step*i,area-14,(249,245,241),min(19,step-2))
     if display.widget and reading and w>=500:
         xy,depth = cube_projection(reading.rotation,display.mirror)
         center = w//2
         cv2.rectangle(frame,(center-48,2),(center+48,85),(41,28,19),-1)
-        cv2.putText(frame,"Orientation",(center-36,16),0,.4,(249,245,241),1)
+        write(frame,'Orientation',center-40,16,84,(249,245,241),15)
         pts = np.int32(xy+[center,51])
         edges = [(i,i|bit) for i in range(8) for bit in (1,2,4) if not i & bit]
         for i,j in sorted(edges,key=lambda edge: depth[edge[0]]+depth[edge[1]],reverse=True):
@@ -77,11 +79,11 @@ def draw(frame,engine,reading,display):
         cv2.rectangle(frame,(x,y-16),(w,h),(41,28,19),-1)
         cv2.line(frame,(x,y+32),(w,y+32),(100,100,100),1)
         basis = "Neutral" if engine.cal.rotation is not None else "Absolute"
-        cv2.putText(frame,basis,(x+195,y-2),0,.4,(249,245,241),1)
+        write(frame,basis,x+195,y-2,61,(249,245,241),15)
         limit = graph_range(engine.history)
-        cv2.putText(frame,f"+/-{limit} deg",(x+258,y-2),0,.38,(249,245,241),1)
+        write(frame,f'+/-{limit} deg',x+258,y-2,84,(249,245,241),15)
         for axis,label in enumerate(("Yaw","Pitch","Roll")):
-            cv2.putText(frame,label,(x+axis*65,y-2),0,.4,COLORS[axis],1)
+            write(frame,label,x+axis*65,y-2,62,COLORS[axis],15)
             previous = None
             for t,values,event in engine.history:
                 px = w-5-int(width*(engine.last_time-t)/(engine.s.pose_graph_seconds*1000))

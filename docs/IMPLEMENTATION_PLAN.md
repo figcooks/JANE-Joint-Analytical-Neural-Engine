@@ -1,4 +1,10 @@
-# JANE v0.1 implementation plan
+# JANE implementation plan
+
+## v0.5 progress
+
+Full HD composition and profiling are implemented. The maintainer reported 41/41 cumulative live checks. Both combined configurations passed the 20 FPS threshold. Keep synchronous inference and see VALIDATION.md for the results.
+
+Camera-free integration, geometry, calibration, temporal processing, overlays and fixture timing are implemented. Next run the [consented acceptance checklist](BODY_KINEMATICS.md), compare hardware timings and review regressions before release. Earlier plans follow.
 
 1. Inspect Windows, select an available wheel-compatible interpreter, create an isolated environment and verify a single desktop OpenCV provider.
 2. Define CLI settings, immutable observations, clipped projection and monotonic telemetry.

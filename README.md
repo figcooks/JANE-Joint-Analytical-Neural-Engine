@@ -7,7 +7,7 @@
 
 *Every detail tells a story.*
 
-![Stage](https://img.shields.io/badge/stage-v0.4.0%20implemented-22D3EE?style=flat-square)
+![Stage](https://img.shields.io/badge/stage-v0.5.0%20development-22D3EE?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?style=flat-square&logo=opencv&logoColor=white)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-Face%20Landmarker-0097A7?style=flat-square)
@@ -15,7 +15,7 @@
 
 **Observational intelligence · Computer vision · Experimental multimodal AI**
 
-[Vision](#-vision) · [v0.4](#-current-milestone--v04) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
+[Vision](#-vision) · [v0.5](#-current-milestone--v05) · [Architecture](#-architecture) · [Getting started](#-getting-started) · [Roadmap](#-roadmap)
 
 </div>
 
@@ -29,9 +29,13 @@ The idea is to build a reliable observation engine before adding more complex AI
 
 > Observe → Quantify → Validate → Contextualize
 
-## ◈ Current milestone — v0.4
+## ◈ Current milestone — v0.5
 
-**Facial Kinematics**
+**Body Kinematics (development)**
+
+Optional CPU pose tracking measures shoulders, torso and arms alongside the existing face pipeline. The maintainer reported 41/41 cumulative live acceptance checks passed. See the [body guide, benchmark and acceptance checklist](docs/BODY_KINEMATICS.md).
+
+**Existing facial pipeline**
 
 JANE is a CPU-first Windows desktop application that estimates head orientation and approximate movement from a single MediaPipe Face Landmarker observation. The preview combines the facial mesh, ocular measurements, and spatial tracking.
 
@@ -39,7 +43,7 @@ JANE is a CPU-first Windows desktop application that estimates head orientation 
 - **Spatial tracking** shows yaw, pitch, roll, angular motion, and translation relative to a neutral pose. Use the projected axes, orientation cube, and graph to see how the estimate changes as you move. [Spatial guide](docs/SPATIAL_INTELLIGENCE.md)
 - **Ocular tracking** measures eye openness and blink duration, counts closures, shows relative iris movement, and plots the eye aspect ratio (EAR). [Ocular guide](docs/OCULAR_INTELLIGENCE.md)
 
-**Validation.** All 120 tests passed, including all 93 v0.3 regressions. The maintainer previously reported 18 of 18 live v0.3 checks passed. The initial v0.4 run passed 18 checks and the stabilization retest passed the remaining five. The combined result is 23/23 reported passes across both runs. The targeted live regression passed seven of eight checks. Mouth Aspect Ratio remains pending. [Validation record](docs/VALIDATION.md#v040-final-targeted-live-regression)
+**Historical v0.4 validation.** All 120 tests passed, including all 93 v0.3 regressions. The maintainer previously reported 18 of 18 live v0.3 checks passed. The initial v0.4 run passed 18 checks and the stabilization retest passed the remaining five. The combined result is 23/23 reported passes across both runs. The targeted live regression passed seven of eight checks. Mouth Aspect Ratio remains pending. [Validation record](docs/VALIDATION.md#v040-final-targeted-live-regression)
 
 | Core feature | Description |
 |---|---|
@@ -60,6 +64,7 @@ JANE is a CPU-first Windows desktop application that estimates head orientation 
 | **v0.2 · Ocular Intelligence** | Added eye-local geometry, neutral eye calibration, and time-based blink detection. | The ocular engine reads the existing landmarks and maintains its own calibration, event state, and EAR history. [Ocular guide](docs/OCULAR_INTELLIGENCE.md) |
 | **v0.3 · Spatial Intelligence** | Added head pose via OpenCV PnP, neutral-relative orientation, and motion tracking. | The spatial engine fits the shared landmarks to a canonical face model. Its pose estimate helps determine when iris measurements are reliable. [Spatial guide](docs/SPATIAL_INTELLIGENCE.md) |
 | **v0.4 · Facial Kinematics** | Added face-local brow, lip, mouth, and chin measurements with region-specific calibration. | The facial engine reads the same landmarks and uses the spatial fit to assess regional validity. Optional blendshapes come from the same MediaPipe call. [Facial guide](docs/FACIAL_KINEMATICS.md) |
+| **v0.5 Body Kinematics** | Adds optional scheduled Pose Lite inference. | The same capture feeds independent regional calibration, motion history and a [body panel](docs/BODY_KINEMATICS.md). |
 
 ### Shared frame pipeline
 
@@ -86,6 +91,10 @@ flowchart TD
     Signals --> HUD("JANE Visual</br> Intelligence HUD")
     Ocular --> HUD
     Spatial --> HUD
+    Capture --> Schedule("v0.5 optional pose scheduler")
+    Schedule --> PoseLite("CPU Pose Lite")
+    PoseLite --> BodySignals("Shoulders, torso and arms")
+    BodySignals --> BodyPanel("Independent calibration and body HUD")
 
     classDef foundation fill:#171a1d,stroke:#7a8da4,color:#f1f5f9,stroke-width:2px
     classDef established fill:#102321,stroke:#139c91,color:#f1f5f9,stroke-width:2px
@@ -110,7 +119,7 @@ Each frame goes through the face landmarker once. The spatial engine runs first 
 | Runtime interface | Native OpenCV window + CLI |
 | Testing | pytest |
 
-All v0.4 processing remains on the device. Future web interfaces, audio engines and databases are not part of this milestone.
+All v0.5 processing remains on the device. Future web interfaces, audio engines and databases are outside this milestone.
 
 ## ◈ Getting started
 
@@ -147,6 +156,21 @@ Type YES at the consent prompt to enable capture. Keep other people out of the f
 
 With the preview focused, press **N** and hold a comfortable forward-facing pose to set your neutral orientation. Press **C** to calibrate eye openness and **P** to inspect which landmarks support the pose estimate. Use `--no-facial` for the v0.3 pipeline, `--no-facial --no-spatial` for ocular-only tracking, or all three disable switches including `--no-ocular` for the mesh-only preview. Actual camera resolution and processed FPS may differ from the requested values. Use `python -m jane --help` inside an activated environment, or the equivalent virtual environment executable above, for available arguments.
 
+### Full HD preview
+
+The dashboard uses Pillow to render antialiased Segoe UI text on Windows, with a fallback font on other systems. For the sharpest text on a 1920 × 1080 monitor, use `--fullscreen` at the default canvas size. Other monitors can match their native dimensions with `--display-width` and `--display-height`.
+
+The default interface uses a 1920 × 1080 canvas with 1280 × 720 requested capture. Maximize the window or use `--fullscreen`. The orientation cube and telemetry sit outside the camera viewport. See the [interface and capture guide](docs/V0.5_FULL_HD_INTERFACE.md), [recording review](docs/V0.5_VIDEO_ANALYSIS.md) and [benchmark comparisons](docs/V0.5_PERFORMANCE_STABILIZATION.md). Live aggregate throughput reached 29.07 FPS with `--body --reduced-rendering` and 22.62 FPS in full dashboard mode. Use `--body --facial-expanded` for detailed diagnostics.
+
+### Optional body tracking
+
+```powershell
+.\.venv\Scripts\python.exe scripts\download_pose.py
+.\.venv\Scripts\python.exe -m jane --body --body-hz 12
+```
+
+Press 6 and sit comfortably for five seconds. Use 0 for detailed measurements. Hiding the panel leaves inference running.
+
 ### Keyboard controls
 
 | Key | Action |
@@ -163,6 +187,9 @@ With the preview focused, press **N** and hold a comfortable forward-facing pose
 | N / X / U | Calibrate neutral head pose / reset movement statistics / show raw or smoothed absolute angles |
 | K / V / Y / J | Toggle facial HUD / brow / lip / jaw overlays |
 | Z / 1 / 2 / 3 | Calibrate facial neutral / facial graph / blendshape panel / reset facial events |
+| Space / Tab | Toggle camera-focused mode / cycle the bottom graph |
+| 4 / 5 / 6 | Body panel / skeleton / start neutral calibration |
+| 7 / 8 / 9 / 0 | Body history / joint quality / reset event counts / expanded details |
 | `Q` / `Esc` | Quit and release the camera |
 
 ### Tests and benchmarking
@@ -173,7 +200,7 @@ With the preview focused, press **N** and hold a comfortable forward-facing pose
 .\.venv\Scripts\python.exe -m jane --benchmark-seconds 30
 ```
 
-Automated tests run without a webcam. The 30-second live benchmark requires camera consent and prints aggregate loop FPS, inference and processing latencies, pose validity, and reprojection error to the terminal. To time the spatial update in isolation with synthetic landmarks, run `.\.venv\Scripts\python.exe -m pytest -qs tests/test_spatial.py::test_synthetic_benchmark`.
+Automated tests run without a webcam. The 30-second live benchmark requires camera consent and prints frame count, elapsed time, mean loop FPS, inference and processing latencies, pose validity, and reprojection error to the terminal. To time the spatial update in isolation with synthetic landmarks, run `.\.venv\Scripts\python.exe -m pytest -qs tests/test_spatial.py::test_synthetic_benchmark`.
 
 ## ◈ Repository layout
 
@@ -208,7 +235,7 @@ JANE/
 - [x] **v0.2** — Eye openness and blink measurement *(manually validated)*
 - [x] **v0.3** — Head orientation estimation *(manually validated)*
 - [x] **v0.4** — Descriptive facial movement metrics *(23/23 checks passed across two sessions; targeted live regression 7/8, with Mouth Aspect Ratio pending)*
-- [ ] **v0.5** — Optional upper-body tracking
+- [x] **v0.5** — Optional upper-body tracking, with 41/41 cumulative live checks reported and both body configurations above 20 FPS
 - [ ] **v0.6** — Temporal processing and opt-in numerical observations
 - [ ] **v0.7** — Local backend and real-time dashboard
 - [ ] **v1.0** — Validated Phase I release

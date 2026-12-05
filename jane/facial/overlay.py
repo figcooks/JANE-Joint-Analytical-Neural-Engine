@@ -1,4 +1,5 @@
 import cv2
+from ..typography import write
 import numpy as np
 
 from .geometry import INNER_LIP, JAW, LEFT_BROW, OUTER_LIP, RIGHT_BROW
@@ -48,7 +49,8 @@ def _rows(engine,reading,expanded,blend):
                 f"Jaw opening change {_fmt(_value(jaw,'chin_y'))}"
                 f"   Lateral change {_fmt(_value(jaw,'chin_x'))}"
                 f"   Chin Y {_fmt(_value(jaw,'chin_y','raw'))}",
-                f"Event {engine.events.last.label if engine.events.last else '--'}"]
+                "Active " + (", ".join(k for k,v in engine.events.candidates.items() if v[2]) or "--"),
+                 f"Last completed {engine.events.last.label if engine.events.last else '--'}   Count {engine.events.total}"]
         cal = engine.cal
         if cal.start_ms is not None:
             duration = engine.settings.facial_seconds
@@ -86,7 +88,7 @@ def _graph(panel,history,last_time,seconds,top):
     left = min(110,w//2)
     for i,(label,limit,color) in enumerate(zip(labels,limits,COLORS)):
         y = top+(i+1)*lane-12
-        cv2.putText(panel,f"{label} +/-{limit:.2f}",(4,y+4),0,.31,color,1)
+        write(panel,f'{label} +/-{limit:.2f}',4,y+4,105,color,14)
         cv2.line(panel,(left,y),(w-1,y),(82,72,60),1)
         prior = None
         for stamp,trace,event in history:

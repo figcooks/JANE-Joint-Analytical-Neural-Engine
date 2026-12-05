@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+Added a Full HD dashboard, capture fallback diagnostics, shared model input, bounded stage profiling, hip recovery checks and separate active and completed facial event labels. The maintainer reported 41/41 cumulative live checks passed. Both body modes exceeded 20 FPS in sustained testing.
+
+Added optional scheduled CPU Pose Lite, independent projected shoulder, torso and arm measurements, neutral calibration, motion events, diagnostics and camera-free benchmarks. Existing face-only startup remains the default.
+
 ## v0.4.0 - Facial Kinematics (unreleased)
 
 Added face-local brow, mouth, lip and chin geometry, region-specific neutral calibration, temporal movement and geometric events, optional MediaPipe blendshapes, facial overlays and tracking diagnostics. The facial history graph fits inside the preview window at the captured frame size. The compact HUD now exposes lip thickness, corner displacement and jaw opening. Partial landmark failures preserve supported geometry. All 120 automated tests passed. The stabilization retest passed all five outstanding live checks, bringing combined acceptance to 23/23. The targeted post-fix live regression passed seven checks. Mouth Aspect Ratio remains pending.

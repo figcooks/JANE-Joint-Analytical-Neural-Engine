@@ -1,4 +1,5 @@
 import cv2
+from .typography import write
 import numpy as np
 
 from .iris import direction
@@ -49,12 +50,12 @@ def graph(frame, engine, x, y, w, h):
             previous = current
 
 
-def panel(frame, engine, reading, display, elapsed):
+def panel(frame, engine, reading, display, elapsed, docked=False):
     def fmt(value):
         return "--" if value is None else f"{value:.2f}"
     lines = []
     if display.ocular_hud:
-        lines = [f"JANE v0.4.0 | Ocular   {elapsed:.0f}s",
+        lines = [f"JANE v0.5.0 | Ocular   {elapsed:.0f}s",
                  "Joint Analytical Neural Engine", reading.quality + " | " + engine.cal.status]
         for side,m,state in zip(("L","R"),reading.eyes,engine.blinks.states):
             lines.extend([f"{side}  EAR {fmt(m.ear)}   open {fmt(m.openness)}   {state}",
@@ -69,12 +70,13 @@ def panel(frame, engine, reading, display, elapsed):
     h,w = frame.shape[:2]
     width = min(352,w)
     x = w-width
-    y = 94 if w < 670 else 0
-    height = len(lines)*19 + (75 if display.graph else 0) + 8
+    y = 0 if docked else (94 if w < 670 else 0)
+    step = 24 if docked else 19
+    height = len(lines)*step + (75 if display.graph else 0) + 8
     cv2.rectangle(frame,(x,y),(w-1,y+height),PANEL,-1)
     cv2.rectangle(frame,(x,y),(w-1,y+height),BORDER,1)
     for i,line in enumerate(lines):
         color = (11,158,245) if i==2 and (reading.quality!="VALID" or not engine.cal.reference) else TEXT
-        cv2.putText(frame,line,(x+5,y+17+i*19),cv2.FONT_HERSHEY_SIMPLEX,.46,color,1,cv2.LINE_AA)
+        write(frame,line,x+7,y+step-4+i*step,width-14,color,19 if docked else 16)
     if display.graph:
-        graph(frame,engine,x+4,y+5+len(lines)*19,width-9,65)
+        graph(frame,engine,x+4,y+5+len(lines)*step,width-9,65)

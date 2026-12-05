@@ -13,7 +13,7 @@ from jane import camera as capture
 def devices(monkeypatch):
     cap = MagicMock()
     monkeypatch.setattr(capture.cv2, "VideoCapture", Mock(return_value=cap))
-    for name in ("imshow", "waitKey", "destroyAllWindows", "getWindowProperty"):
+    for name in ("namedWindow", "resizeWindow", "imshow", "waitKey", "destroyAllWindows", "getWindowProperty"):
         monkeypatch.setattr(app.cv2, name, Mock(return_value=1))
     return cap
 

@@ -1,5 +1,74 @@
 # JANE validation
 
+## v0.5 stabilization
+
+The original 143 tests passed before stabilization. The updated camera-free suite passed 157/157 in 4.03 seconds. Dependency consistency, compilation, CLI help and tracked diff whitespace checks passed. Synthetic canvas tests cover 1280×720, 1600×900, 1920×1080 and a 4:3 output. These tests do not exercise physical Windows display scaling.
+
+The maintainer reported **41/41 cumulative live acceptance checks passed** across the original 25 checks and the 16 stabilization checks below. Explicit final confirmations include body tracking loss and recovery, missing pose model fallback, and sustained hardware performance. The cumulative result does not provide individual logs for each check, including the stabilized Mouth Aspect Ratio check. The historical v0.4 targeted record remains as originally reported.
+
+| Live 30-second configuration | Frames | Elapsed seconds | Aggregate FPS |
+|---|---:|---:|---:|
+| Facial-only | 818 | 30.00688 | 27.26 |
+| Full dashboard with body tracking | 679 | 30.01494 | 22.62 |
+| Reduced rendering with body tracking | 873 | 30.02597 | 29.07 |
+
+Both body configurations passed the **20 FPS minimum** at 1280 × 720 capture with a 1920 × 1080 interface. Each made 356 pose calls, about 11.86 Hz, with zero reported stale observations. See the [performance report](V0.5_PERFORMANCE_STABILIZATION.md) for latency, memory and measurement windows.
+
+The final camera-free audit passed **158/158** tests in 3.83 seconds. The previous 157-test stabilization suite and the additional typography test are included.
+
+### Original 25 checks
+
+1. Pose and skeleton alignment
+2. Independent body calibration
+3. Partial calibration
+4. Shoulder tilt
+5. Individual shoulder elevation
+6. Bilateral asymmetry
+7. Torso lean
+8. Shoulder and hip alignment
+9. Left elbow
+10. Right elbow
+11. Arm elevation
+12. Wrist displacement
+13. Missing hips
+14. Occluded elbows and wrists
+15. Velocity
+16. Events and hysteresis
+17. Tracking loss and recovery
+18. Mirror consistency
+19. Graphs
+20. HUD readability
+21. Ocular regression
+22. Spatial regression
+23. Facial regression including MAR
+24. Sustained performance
+25. Graceful release
+
+### Additional 16 checks
+
+1. Full HD dashboard at 720p, 900p and 1080p output, maximized and fullscreen
+2. Correct 720p aspect in Full HD
+3. Facial alignment after resize
+4. Skeleton alignment after resize
+5. Anatomical and numerical mirror consistency
+6. Native 1080p negotiation or documented fallback
+7. Cube clear of face
+8. Panels clear of body
+9. All critical measurements accessible
+10. Combined mean at least 20 FPS on supported default
+11. Understandable torso rejection and recovery
+12. Active versus completed events during stillness, rotation and depth changes
+13. Missing pose asset fallback
+14. Both windows, camera and models release
+15. Outstanding stabilized Mouth Aspect Ratio response
+16. Ambiguous association suppresses combined presentation
+
+## v0.5 development
+
+Windows camera-free run on the feature branch based on 8abefc1 passed 143/143 tests in 3.80 seconds (120 baseline, five scheduler checks and 18 further checks). Dependency consistency, compilation and CLI help passed. The scheduled portrait fixture produced 52 fresh and 78 cached observations. Hardware acceptance remains open.
+
+Synthetic checks cover projected geometry, partial visibility, calibration, timing, event recovery and fake-resource shutdown. See the [body guide](BODY_KINEMATICS.md) for the original fixture results and the stabilization section above for the final v0.5 live results.
+
 Local Windows x64 build 26300, Python 3.13.2. The 3.11 interpreter was unavailable. The isolated environment uses MediaPipe 1.2.3, opencv-contrib-python 5.1.0.95, NumPy 2.5.5 and pytest 9.2.0. OpenCV reported the WIN32 UI backend and was the only installed cv2 provider.
 
 ## Executed checks

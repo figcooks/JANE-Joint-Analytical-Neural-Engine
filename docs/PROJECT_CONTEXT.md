@@ -1,5 +1,11 @@
 # JANE project context for Codex
 
+## Current milestone v0.5.0
+
+Review the [recording evidence](V0.5_VIDEO_ANALYSIS.md), [performance report](V0.5_PERFORMANCE_STABILIZATION.md) and [interface guide](V0.5_FULL_HD_INTERFACE.md). Keep synchronous scheduling. Both tested body modes passed the live 20 FPS requirement. Keep the recording and extracted images outside the repository.
+
+Body tracking is opt-in. Preserve the completed scheduler and independent facial paths. See [body conventions](BODY_KINEMATICS.md). The maintainer reported 41/41 cumulative v0.5 checks. The historical v0.4 Mouth Aspect Ratio record is unchanged. Earlier milestone scope below is historical. No v0.6 authorization.
+
 v0.2.0 is implemented and manually validated on Windows. The validation record distinguishes the ten live checks, the screenshot readings and synthetic timings. The originally supplied v0.1 brief below remains historical.
 
 The current authorized milestone is v0.4.0. The facial engine adds observable brow, lip, mouth and chin geometry with independent neutral profiles. See FACIAL_KINEMATICS.md for calibration, benchmark results and live acceptance. The v0.3 record in this paragraph is historical. The spatial engine fits the existing face observation to an attributed canonical model. The maintainer reported 18 of 18 live v0.3 acceptance checks passed. See VALIDATION.md for the outcomes and SPATIAL_INTELLIGENCE.md for coordinate conventions and limitations. The v0.2 release record below is historical. The ocular engine extends existing observations with calibrated EAR, closure events and eye-local iris movement. See OCULAR_INTELLIGENCE.md for current behavior and limitations. v0.5 requires separate authorization.
