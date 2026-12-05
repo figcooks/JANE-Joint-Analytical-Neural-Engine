@@ -1,13 +1,15 @@
 from dataclasses import dataclass
 
 import cv2
+from .profile import record, timed
+from time import perf_counter_ns
 
 from . import ocular_overlay
 from .spatial.overlay import axes
 from .facial.overlay import contours
 from .geometry import bounds, project
 
-TITLE = "JANE | Facial Kinematics v0.4.0"
+TITLE = "JANE | Body Kinematics v0.5.0"
 CYAN = (238, 211, 34)
 WHITE = (249, 245, 241)
 GREEN = (153, 211, 52)
@@ -41,24 +43,34 @@ class Display:
     brows: bool = False
     lips: bool = False
     jaw: bool = False
+    graph_page: int = 0
+    clean: bool = False
 
     def key(self, code):
         char = chr(code & 255).lower()
+        if char == ' ':
+            self.clean = not self.clean
+        if char == "\t":
+            self.graph_page = (self.graph_page+1)%4
         field = {"m": "mesh", "l": "landmarks", "b": "box", "h": "hud", "f": "mirror",
                  "o":"ocular_hud", "e":"contour", "i":"iris", "g":"graph", "s":"spatial_hud", "a":"axes", "w":"widget",
                  "t":"pose_graph", "u":"raw_pose", "d":"forward", "p":"pnp_points",
                  "k":"facial_hud", "v":"brows", "y":"lips", "j":"jaw", "1":"facial_graph", "2":"blend_panel"}.get(char)
         if field:
             setattr(self, field, not getattr(self, field))
+            if char in '1gt' and getattr(self,field):
+                self.graph_page = '1gt'.index(char)
         return char in ("q", "\x1b")
 
 
-def render(frame, obs, edges, display, fps, ocular=None, spatial=None, facial=False):
+def render(frame, obs, edges, display, fps, ocular=None, spatial=None, facial=False, dashboard=False):
+    start = perf_counter_ns()
     points = [project(p, obs.frame_width, obs.frame_height) for p in obs.landmarks]
     if display.mesh:
         for a, b in edges:
             if 0 <= a < len(points) and 0 <= b < len(points) and points[a] and points[b]:
                 cv2.line(frame, points[a], points[b], CYAN, 1)
+    record('mesh',start)
     if display.landmarks:
         for p in points:
             if p:
@@ -73,7 +85,7 @@ def render(frame, obs, edges, display, fps, ocular=None, spatial=None, facial=Fa
     if facial:
         contours(frame,points,display)
     if display.mirror:
-        frame = cv2.flip(frame, 1)
+        frame = timed('mirror_copy',cv2.flip,frame,1)
     if display.pnp_points and spatial:
         pose = spatial.pose
         for index, pixel, kept in zip(pose.indices, pose.pixels, pose.mask):
@@ -83,6 +95,8 @@ def render(frame, obs, edges, display, fps, ocular=None, spatial=None, facial=Fa
             color = GREEN if kept else (50,50,255)
             cv2.circle(frame,xy,4,color,2)
             cv2.putText(frame,str(index),(xy[0]+4,xy[1]-4),0,.35,color,1)
+    if dashboard:
+        return frame
     lines = [("LOCAL | CAMERA ACTIVE", GREEN)]
     if display.hud:
         rate = f"{fps:.1f}" if fps is not None else "--"

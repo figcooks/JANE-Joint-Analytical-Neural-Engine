@@ -16,6 +16,7 @@ class Events:
         self.candidates = {}
         self.completed = deque(maxlen=128)
         self.last = None
+        self.total = 0
 
     def update(self,t,channels):
         marked = False
@@ -29,6 +30,7 @@ class Events:
                 if value <= .65*entry:
                     if confirmed and t-start >= self.duration:
                         self.last = Movement(label,start,t,peak)
+                        self.total += 1
                         self.completed.append(self.last)
                         marked = True
                     del self.candidates[label]
